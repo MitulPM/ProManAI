@@ -34,8 +34,8 @@ every call:
 Authorization: Bearer pm_...
 ```
 
-Base path is `/api/v1` on the same origin. In development, either run the backend on 8787 (the Vite proxy
-already sends `/api` there) or use `netlify dev`, which serves the function and the site together.
+Base path is `/api/v1` on the same origin. In development, run the backend on 8787, which the Vite proxy
+already sends `/api` to.
 
 There is no sign-up, no password and no email. Losing the token loses the history, which is the trade the
 team chose for now: [decisions/0010-no-sign-in.md](decisions/0010-no-sign-in.md).

@@ -1,7 +1,7 @@
 # Deploy it
 
-Netlify hosts the site and the backend. Neon holds the data. Two environment variables on the Netlify
-site are the whole configuration.
+Vercel hosts the site and the backend. Neon holds the data. Two environment variables on the Vercel
+project are the whole configuration.
 
 ## 1. Create the database
 
@@ -13,32 +13,21 @@ site are the whole configuration.
 DATABASE_URL='postgresql://...neon.tech/neondb?sslmode=require' npm run db:migrate
 ```
 
-The migration creates six tables and is safe to run more than once:
-`users`, `tokens`, `sessions`, `turns`, `evaluations`, `plans`, `audio_segments`.
+The migration creates seven tables and is safe to run more than once: `users`, `tokens`, `sessions`,
+`turns`, `evaluations`, `plans`, `audio_segments`.
 
-## 2. Connect Netlify
+Neon is the database this project is built against. If it is ever replaced, it is one environment
+variable, not a rebuild: the store is one interface with two implementations, and the engine never
+touches SQL directly.
 
-`netlify.toml` in the repo root already says what to build and where to send the API:
+## 2. Connect Vercel
 
-```
-[build]
-  command = "npm run build"
-  publish = "dist"
+The repository already deploys to Vercel as a static site. The backend is one catch-all function,
+`api/[...path].js`, which hands every `/api/*` call to the same router the tests use. `vercel.json`
+keeps `/api/` out of the single-page-app rewrite and gives the function a 60 second `maxDuration`,
+because an evaluation call waits for the strong model.
 
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-```
-
-Connect the repository in Netlify and pick the branch, or deploy from a terminal with the Netlify CLI.
-Either way, set the environment:
+Set these on the Vercel project, for the branch you want to build:
 
 | Variable | Value | Why |
 |---|---|---|
@@ -47,10 +36,12 @@ Either way, set the environment:
 | `QUESTIONS_SOURCE` | `auto` (default) | Leave it: the sheet is read, the repo files are the fallback |
 | `EVALUATOR_PROVIDER` and its key | only when a key exists | Otherwise the stub evaluator scores the interview |
 
+Then deploy the branch. Do not promote it to production until the team has run one interview through it.
+
 ## 3. Check it
 
 ```
-curl -s https://<site>/api/v1/health | jq
+curl -s https://<deployment>/api/v1/health | jq
 ```
 
 What good looks like:
@@ -63,8 +54,8 @@ What good looks like:
 Then run one interview through the UI, or by hand:
 
 ```
-curl -s -X POST https://<site>/api/v1/identity
-curl -s -X POST https://<site>/api/v1/sessions -H "authorization: Bearer <token>" \
+curl -s -X POST https://<deployment>/api/v1/identity
+curl -s -X POST https://<deployment>/api/v1/sessions -H "authorization: Bearer <token>" \
   -H 'content-type: application/json' \
   -d '{"level":"APM","industry":"cross-industry","focus_area":"product-sense"}'
 ```
@@ -73,13 +64,12 @@ curl -s -X POST https://<site>/api/v1/sessions -H "authorization: Bearer <token>
 
 - Evaluation data is deleted 30 days after it is created, purged on every evaluation read. A scheduled
   job running `npm run db:purge` is the belt-and-braces path.
-- The function is given a 60 second limit in the Netlify function settings if the plan allows it, because
-  an evaluation call waits for the strong model. If it does not, run the evaluation on a queue and let
-  the client poll `GET /sessions/:id/evaluation`.
+- If the plan caps function duration below 60 seconds, run the evaluation on a queue and let the client
+  poll `GET /sessions/:id/evaluation`.
 
 ## What is not done yet
 
-Nothing has been deployed. The configuration, the schema and the adapter exist and are tested; the
-Netlify site and the Neon project are account actions.
+Nothing has been deployed. The configuration, the schema and the function are written and tested; the
+Vercel project's environment and the Neon database are the two things left, and both are account actions.
 
 _Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._

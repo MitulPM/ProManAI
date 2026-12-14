@@ -9,15 +9,12 @@ walkthrough is [../frontend-guide.md](../frontend-guide.md).
 `VITE_API=server`. It then calls `/api/...` on its own origin, so the only thing to arrange is that
 `/api` reaches the backend.
 
-Two ways, both already in the repo:
+The proxy is already in the repo:
 
 ```
-# 1. The Vite dev proxy sends /api to localhost:8787, so run the backend there
+# The Vite dev proxy sends /api to localhost:8787, so run the backend there
 PORT=8787 npm run api:backend
 npm run dev
-
-# 2. Or let Netlify serve both, which is how production works
-netlify dev
 ```
 
 The proxy target is in `vite.config.ts` if you would rather point it at another port. For a new client,

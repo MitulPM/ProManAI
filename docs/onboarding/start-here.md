@@ -28,8 +28,8 @@ Then, depending on why you are here:
 - **Everything model-shaped is stubbed by default**: speech to text, the per-turn decision, the voice,
   and the evaluator. Each has a real adapter behind one environment variable. A stub says it is a stub
   in its own response, and `/api/v1/health` lists which are live.
-- **Nothing is deployed**, because that needs the Netlify site and a Neon database. Both are account
-  actions: [how-to/deploy.md](../how-to/deploy.md).
+- **Nothing is deployed**, because that needs the Vercel project's environment and a Neon database. Both
+  are account actions: [how-to/deploy.md](../how-to/deploy.md).
 - **No sign-in in this build.** A caller gets an anonymous token from `POST /api/v1/identity`. The
   identity seam is kept so accounts can be added without rewriting the engine.
 - **Open decisions** are listed in [decisions/README.md](../decisions/README.md) and

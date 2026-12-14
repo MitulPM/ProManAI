@@ -39,7 +39,7 @@ other two are out of scope for it: [product/scope.md](product/scope.md).
 
 **How-to guides (tasks)**
 - [how-to/run-locally.md](how-to/run-locally.md) - run the service and the tests on your machine
-- [how-to/deploy.md](how-to/deploy.md) - Netlify, Neon, and the two environment variables that matter
+- [how-to/deploy.md](how-to/deploy.md) - Vercel, Neon, and the two environment variables that matter
 - [how-to/edit-questions.md](how-to/edit-questions.md) - add or change a question in the bank
 - [how-to/connect-the-frontend.md](how-to/connect-the-frontend.md) - point the UI at the service
 

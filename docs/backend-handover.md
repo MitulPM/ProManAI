@@ -11,7 +11,7 @@ candidates, a scored report afterwards, and a learning plan built from the repor
 It is real code, not a sketch. It runs, it has tests, and a front end can complete an interview against
 it today. What it does not have is a deployed URL, because that needs accounts this work did not have.
 
-Code: `backend/`. One function entry for the host: `netlify/functions/api.mjs`. API reference:
+Code: `backend/`. One function entry for the host: `api/[...path].js`. API reference:
 [backend-rest.md](backend-rest.md). Technologies and versions: [stack.md](stack.md).
 
 ## 2. What it does, in the order it happens
@@ -92,7 +92,7 @@ npm run test:backend    # 31 tests, no network, no keys
 It runs with no database and no keys. `GET /api/v1/health` says which store is in use, which question
 source is being served, and which of the four model providers are real.
 
-Deployment is one page: [how-to/deploy.md](how-to/deploy.md). Netlify plus Neon, two environment
+Deployment is one page: [how-to/deploy.md](how-to/deploy.md). Vercel plus Neon, two environment
 variables, one migration.
 
 ## 7. What is stubbed, and how to swap it
@@ -111,7 +111,7 @@ Swapping one changes no engine code. `/api/v1/health` then reports `real: true` 
 
 ## 8. What is decided, and what is not
 
-Decided and recorded in [decisions/](decisions/): Netlify for hosting, Neon for storage, the Google Sheet
+Decided and recorded in [decisions/](decisions/): Vercel for hosting, Neon for storage, the Google Sheet
 as the question source, no sign-in in this build.
 
 Still open, with the default in use and an owner, is in [decisions/README.md](decisions/README.md). The

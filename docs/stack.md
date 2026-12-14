@@ -74,17 +74,16 @@ still the account's business: if a key does not have access to one, set the vari
 
 | Platform | What it is used for | Where it is configured | State |
 |---|---|---|---|
-| Netlify | Hosting the SPA and running the backend as a function | `netlify.toml`, `netlify/functions/api.mjs`; `/api/*` redirects to the function | Configured and exercised against a simulated event. Not deployed from this build |
+| Vercel | Hosting the SPA and running the backend as a serverless function | `vercel.json`, `api/[...path].js`; `/api/` is kept out of the SPA rewrite and the function gets 60 seconds | Configured and exercised against a simulated function event. Not deployed from this build |
 | Neon | Postgres database | `DATABASE_URL`, `STORE=postgres`, `npm run db:migrate` | Driver and schema written and tested against a fake client. No database provisioned |
 | GitHub | Code, branches, review | `github.com/saadurya/PromanaiPrototype`, branch `backend-service` | Committed locally, not pushed |
 | Google Sheets | The question bank of record | `PM_Interview_Question_Bank_2026` | Read by people, not by the service (see below) |
 | Google Drive | Team docs, call recordings, the docs pack | The shared team folder | Used by people |
 | Jira | Work tracking | `mitulkumarpm.atlassian.net`, project SCRUM, board 1 | Used by the team |
 
-Netlify is the one host for the backend: one deployment path, one set of environment variables. The
-prototype's existing Vercel preview is untouched and stays a front-end-only preview; it does not host the
-backend. The deployed function needs `DATABASE_URL`, because an in-memory store does not survive between
-invocations.
+Vercel is the one host for the backend: one deployment path, one set of environment variables. The
+deployed function needs `DATABASE_URL` and `STORE=postgres`, because an in-memory store does not survive
+between invocations. There is no other host.
 
 ## Storage: what data sits where
 
@@ -126,6 +125,7 @@ The full mapping is in [architecture/question-libraries.md](architecture/questio
 | Supabase | The team set it aside over an unresolved safety concern. Storage is Neon Postgres, and the decision record says so |
 | Real model calls | No keys in this environment. Four stubs keep the service end to end and make the swap a one-line change |
 | A copy of the question bank in the repo | The sheet is read directly, so there is one place to edit and nothing to re-import |
+| A second hosting path | Vercel is the host; a second adapter would only add a way for the two to disagree |
 | A background queue | Evaluation runs inside the request. That is why the Vercel function is given a 60 second `maxDuration`; a queue is the next step if evaluation gets slower |
 | A shared rate limiter | The limiter is in process, so it is per instance. Multi-instance deployments should move it into Postgres or Redis |
 | Email, analytics, third-party trackers | Nothing in the product needs them yet, and none of them belong in a first build |

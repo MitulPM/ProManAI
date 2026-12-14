@@ -8,7 +8,7 @@ the decision. Do not build on an assumption where a decision is open.
 
 | # | Decision | Status |
 |---|---|---|
-| [0007](0007-hosting-netlify.md) | Hosting: Netlify, with the backend as a function | Decided 2026-12-14 |
+| [0007](0007-hosting-vercel.md) | Hosting: Vercel, with the backend as a serverless function | Decided 2026-12-14 |
 | [0008](0008-storage-neon-postgres.md) | Storage: Neon Postgres, no Supabase | Decided 2026-12-14 |
 | [0009](0009-question-bank-source.md) | Questions: the Google Sheet is the source, repo files are the fallback | Decided 2026-12-14 |
 | [0010](0010-no-sign-in.md) | No sign-in in this build, identity seam kept | Decided 2026-12-14 |
@@ -21,7 +21,7 @@ the decision. Do not build on an assumption where a decision is open.
 | 0002 | Interview-first homepage | Decided for this version, 2026-11-16 |
 | 0003 | Jira board flow: Idea, MVP Plan, Building, Testing, Done | Decided 2026-11-18 |
 | 0004 | Login: is it needed at all | **Open** - see [../login-decision.md](../login-decision.md) |
-| 0005 | Storage: options compared | **Open** as a product decision; this build uses Neon, see 0008 |
+| 0005 | Storage: options compared | Settled for this build: Neon, see 0008 |
 | 0006 | Voice interview design, from the 1 December call | Decided 2026-12-01 |
 
 ## Still open, with the default in use and an owner

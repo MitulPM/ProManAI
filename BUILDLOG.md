@@ -11,7 +11,7 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 - The 30 repo questions stay as the fallback when the sheet is unreachable, times out or answers with an error. `/api/v1/health` and `/api/v1/libraries` report `question_source.kind` (`sheet`, `markdown` or `markdown-fallback`) with the reason, so nobody has to guess which questions an interview used.
 - Session difficulty is now honest: if the bank has nothing at the requested level for that focus area, the nearest level is used and both values are stored (`difficulty_requested`, `difficulty`). The bank has no easy questions today, so APM interviews run at medium and say so.
 - Industry now narrows question selection: the chosen industry first, then `Cross-industry`, then anything left.
-- Hosting is Netlify only. The backend's Vercel adapter is removed; `vercel.json` is back to exactly what it was before this work, so the prototype's front-end preview is untouched.
+- Hosting was briefly Netlify only; on the owner's call later the same evening it went back to Vercel. `api/[...path].js` is the deployment path, `vercel.json` excludes `/api/` from the SPA rewrite and gives the function 60 seconds, and the Netlify adapter is gone.
 - Docs pack in the MentorCloud shape, 29 pages: hub, onboarding, five architecture pages, product scope, stack, REST reference, frontend guide, four how-tos, three reference pages, four new decision records with an index of what is still open and who owns it, roadmap, and the prototype notes as an appendix.
 - `docs/ProManAI-backend-docs.pdf`: the whole pack as one file with a cover, a contents page with page numbers and working links between sections. It is generated, not committed: `python3 docs/build-pdf.py` rebuilds it, so the repository stays text-only and patches apply cleanly.
 
@@ -21,7 +21,7 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 - The PDF was rendered and its pages inspected: cover, contents with page numbers, section breaks, tables and code blocks.
 
 **Decisions**
-- Hosting: Netlify only, recorded as 0007.
+- Hosting: Vercel only, recorded as 0007. The Netlify adapter this session briefly carried has been removed, so there is one deployment path.
 - Storage: Neon Postgres, no Supabase, recorded as 0008.
 - Questions: the sheet is the source, repo files are the fallback, recorded as 0009.
 - No sign-in in this build, identity seam kept, recorded as 0010.
@@ -41,13 +41,14 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 - Identity seam for the login decision's option 3: anonymous token now, accounts later, nothing else in the engine reads the user beyond its id.
 - Rules enforced server-side: one active interview, 20 minute clock charged per call with a 30 second cap, 2 minute drop detection, 5 follow-ups per session, 2 skips, answer and session size caps, 5 evaluation attempts, 30 day evaluation retention, every question and report through the guard with the overall score recomputed.
 - Docs: `backend/README.md` (run, deploy, stub swap, layout), `docs/backend-rest.md` (the front end's contract) and `docs/stack.md` (every technology with its exact version, the platforms, where each kind of data sits, and what is deliberately absent).
-- Netlify adapter as well as Vercel: `netlify.toml` plus `netlify/functions/api.mjs` behind the same router, exercised against a simulated function event. Either host works, and both need `DATABASE_URL`.
+- Vercel is the only host: `api/[...path].js` behind the same router, exercised against a simulated function event. It needs `DATABASE_URL` and `STORE=postgres`.
 - Model defaults set to ids checked against the providers' docs on the day: `qwen3-asr-flash`, `qwen-flash`, `claude-sonnet-5-5` with `anthropic-version: 2026-10-21`.
 
 **Tested**
 - `npm run test:backend`: 22 end-to-end tests, all passing. Covers the full flow (start to report to plan), one-active-interview, the follow-up quota, skips, the clock and the time-up end, drop and resume, identity isolation, a guard-rejected report being retryable and never blank, invented quotes stripped, attempt cap, retention purge, TURN_END with audio metadata and with only the silence boundary, bad JSON/route/method, and the Postgres store's SQL against a fake client.
 - Manual run of `node backend/server.js` with curl through identity, start, answer, end and evaluation; responses inspected.
-- Not run against a live Neon database, and not deployed to Vercel or Netlify: all three need accounts this build does not have.
+- Not run against a live Neon database and not deployed: both need account actions.
+- Branch pushed to GitHub (`backend-service`, head 13fc694) after the owner authorised access. main untouched, no pull request.
 
 **Decisions**
 - Hosting on Vercel serverless, storage on Neon, no Supabase; question libraries as repo data files, not database rows.

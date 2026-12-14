@@ -13,7 +13,7 @@ The whole system on one page: the moving parts, how they talk, and where each be
          |
          |  JSON over HTTPS, bearer token from POST /api/v1/identity
          v
-  Netlify function  (netlify/functions/api.mjs -> backend/src/app.js)
+  Vercel function  (api/[...path].js -> backend/src/app.js)
       router, no framework
       session engine        clock, question order, quotas, endings
       question library      Google Sheet over CSV, repo files as fallback
@@ -33,7 +33,7 @@ The whole system on one page: the moving parts, how they talk, and where each be
 | Part | What it is | Page |
 |---|---|---|
 | Front end (`src/`) | React 19 and TypeScript, Vite build, React Router 7. Pages for setup, the live interview, the report, the plan and the dashboard | [frontend.md](frontend.md) |
-| HTTP entry (`netlify/functions/api.mjs`) | One function that hands every `/api/*` call to the same router the tests use | [../how-to/deploy.md](../how-to/deploy.md) |
+| HTTP entry (`api/[...path].js`) | One serverless function that hands every `/api/*` call to the same router the tests use | [../how-to/deploy.md](../how-to/deploy.md) |
 | Router (`backend/src/app.js`) | Route table, identity, rate limits, error shape. No framework, no build step | [../backend-rest.md](../backend-rest.md) |
 | Session engine (`backend/src/session.js`) | The clock, the question order, follow-ups, skips, endings, resume | [session-engine.md](session-engine.md) |
 | Question library (`backend/src/questions/`) | Reads the Google Sheet, falls back to the repo files, picks the next question | [question-libraries.md](question-libraries.md) |

@@ -37,7 +37,7 @@ DOCS = [
     ("reference/environment.md", "Environment variables"),
     ("reference/routes.md", "Client routes"),
     ("decisions/README.md", "Decision records"),
-    ("decisions/0007-hosting-netlify.md", "0007 Hosting on Netlify"),
+    ("decisions/0007-hosting-vercel.md", "0007 Hosting on Vercel"),
     ("decisions/0008-storage-neon-postgres.md", "0008 Storage on Neon Postgres"),
     ("decisions/0009-question-bank-source.md", "0009 The question bank source"),
     ("decisions/0010-no-sign-in.md", "0010 No sign-in in this build"),

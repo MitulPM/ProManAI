@@ -71,20 +71,19 @@ Evaluation data carries `delete_after` (30 days by default) and is purged on eve
 
 ## Deploy
 
-Either host works. On both, the backend is one function behind a redirect, so the front end keeps
-calling `/api/v1/...`, and both need `DATABASE_URL`: an in-memory store does not survive between
-invocations.
+Vercel hosts the site and the backend. `api/[...path].js` serves every `/api/*` route through the same
+router the tests use, and `vercel.json` keeps `/api/` out of the SPA rewrite and gives the function a 60
+second `maxDuration`, because an evaluation call waits for the strong model.
 
-**Netlify.** `netlify.toml` builds the SPA and sends `/api/*` to `netlify/functions/api.mjs`. Set
-`STORE=postgres` and `DATABASE_URL` in the site's environment, then deploy the branch.
+Set two variables on the Vercel project and deploy the branch:
 
-**Vercel.** The repo already deploys there. `api/[...path].js` serves every route and `vercel.json`
-keeps `/api/` out of the SPA rewrite. Set the same two variables in the project, then `vercel --prod`
-or push the branch and let the project build it.
+```
+STORE=postgres
+DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+```
 
-`vercel.json` gives the function a 60 second `maxDuration`, because an evaluation call waits for the
-strong model. If a plan caps duration lower, run the evaluation on a queue and let the client poll
-`GET /sessions/:id/evaluation`.
+`npm run db:migrate` creates the schema. Without `DATABASE_URL` a deployed function still answers, but its
+memory store does not survive between invocations. Full steps: [../docs/how-to/deploy.md](../docs/how-to/deploy.md).
 
 ## Layout
 

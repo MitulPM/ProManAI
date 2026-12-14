@@ -12,13 +12,13 @@ What is done, what is next, and what is undecided. For how work moves through th
   the Google Sheet, evaluation behind the output guard, report, plan and progress, with 31 tests.
 - **The question bank**, 769 prompts across 15 competencies, folded into the five focus areas the report
   scores.
-- **The decisions that make it deployable**: Netlify for hosting, Neon for storage, the sheet as the
+- **The decisions that make it deployable**: Vercel for hosting, Neon for storage, the sheet as the
   question source, no sign-in for this build.
 
 ## Next
 
-1. **Deploy.** Netlify site, Neon database, two environment variables, `npm run db:migrate`. Then one real
-   interview end to end against the deployed service. [how-to/deploy.md](how-to/deploy.md)
+1. **Deploy.** Vercel environment, Neon database, two environment variables, `npm run db:migrate`. Then one
+   real interview end to end against the deployed service. [how-to/deploy.md](how-to/deploy.md)
 2. **The UI against the real service.** The voice loop is the new work: voice activity detection,
    TURN_END on the silence threshold, speaking the next question, and a state for each.
    [frontend-guide.md](frontend-guide.md)
