@@ -21,7 +21,7 @@ async function boot(overrides = {}) {
     store,
     ai,
     now: () => clock.t,
-    config: { env: 'test', ...(overrides.config || {}) },
+    config: { env: 'test', questionsSource: 'markdown', ...(overrides.config || {}) },
   })
   const call = async (method, path, { token, body } = {}) =>
     app.handle({ method, path, headers: token ? { authorization: `Bearer ${token}` } : {}, body: body === undefined ? '' : JSON.stringify(body) })

@@ -6,7 +6,7 @@ import { makeStore } from './store/index.js'
 import { makeAI } from './ai/index.js'
 import { makeIdentity } from './identity.js'
 import { makeGuard, SECRET_PROMPTS } from './guard.js'
-import { loadLibraries, fillTemplate } from './questions.js'
+import { loadLibrary, fillTemplate } from './questions/index.js'
 import { makeSessions } from './session.js'
 import { makeEvaluations } from './evaluation.js'
 import { makePlans } from './plan.js'
@@ -18,7 +18,7 @@ export async function createApp(opts = {}) {
   const now = opts.now || (() => Date.now())
   const store = opts.store || (await makeStore(cfg))
   const ai = opts.ai || makeAI(cfg)
-  const lib = opts.lib || loadLibraries(opts.questionsDir)
+  const lib = opts.lib || (await loadLibrary(cfg, { dir: opts.questionsDir, fetchImpl: opts.fetchImpl, logger: opts.logger }))
   const guard = makeGuard(SECRET_PROMPTS)
   const ctx = { store, cfg, ai, guard, lib, now }
   const sessions = makeSessions(ctx)
@@ -55,6 +55,7 @@ export async function createApp(opts = {}) {
       },
       rubric_version: RUBRIC_VERSION,
       questions: { total: lib.questions.length, focus_areas: Object.keys(lib.categories).length, industries: lib.industries.length },
+      question_source: lib.question_source,
       time: new Date(now()).toISOString(),
     }) },
 
@@ -72,6 +73,7 @@ export async function createApp(opts = {}) {
       industries: lib.industries,
       difficulty_defaults: lib.difficulty_defaults,
       rubric_version: RUBRIC_VERSION,
+      question_source: lib.question_source,
       question_counts: Object.fromEntries(Object.keys(lib.categories).map((c) => [c, lib.questions.filter((q) => q.category === c).length])),
     }) },
     { method: 'GET', path: '/api/v1/questions', auth: false, handler: ({ query }) => {

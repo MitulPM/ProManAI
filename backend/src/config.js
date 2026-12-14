@@ -25,11 +25,17 @@ export function readConfig(env = process.env) {
       identity: num(env.RATE_IDENTITY, 10),
     },
 
+    // Question bank. "auto" serves the Google Sheet and falls back to the repo files if it is unreachable.
+    questionsSource: str(env.QUESTIONS_SOURCE, 'auto'), // auto | sheet | markdown
+    questionsSheetId: str(env.QUESTIONS_SHEET_ID, '1pkHkY94wBEkqZ4_hjf9IiRpvEi7HR-0roZXHcPZC_Zo'),
+    questionsSheetName: str(env.QUESTIONS_SHEET_NAME, 'QUESTION BANK'),
+    questionsSheetUrl: str(env.QUESTIONS_SHEET_URL, ''),
+    questionsSheetTimeoutMs: num(env.QUESTIONS_SHEET_TIMEOUT_MS, 6000),
+
     // Storage: "memory" (default, single instance) or "postgres" when DATABASE_URL is set.
     store: str(env.STORE, env.DATABASE_URL ? 'postgres' : 'memory'),
     databaseUrl: str(env.DATABASE_URL, ''),
     dataFile: str(env.DATA_FILE, ''),
-    schema: str(env.PGSCHEMA, 'public'),
 
     // Models. Each provider is independent; "stub" works with no key.
     asr: { provider: str(env.ASR_PROVIDER, 'stub'), apiKey: str(env.ASR_API_KEY, ''), baseUrl: str(env.ASR_BASE_URL, ''), model: str(env.ASR_MODEL, 'qwen3-asr-flash') },
@@ -40,6 +46,5 @@ export function readConfig(env = process.env) {
     corsOrigin: str(env.CORS_ORIGIN, '*'),
     // Raw audio is not stored by default: retention and consent are an open decision (brief 13.6).
     retainAudio: env.RETAIN_AUDIO === 'true',
-    maxAudioBytes: num(env.MAX_AUDIO_BYTES, 2_000_000),
   }
 }

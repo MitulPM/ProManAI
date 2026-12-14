@@ -31,7 +31,7 @@ treated as a guest with somebody else's data: each token only ever sees its own 
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/v1` | Service name, version, API path |
-| GET | `/api/v1/health` | `store`, the four model providers and whether each is real or a stub, the rules in force, question counts, server time |
+| GET | `/api/v1/health` | `store`, the four model providers and whether each is real or a stub, the rules in force, `question_source` (which bank is being served, how many, and why), server time |
 
 Read `/health` first when something looks wrong: it says which store and which models are live.
 
@@ -39,11 +39,13 @@ Read `/health` first when something looks wrong: it says which store and which m
 
 | Method | Path | Returns |
 |---|---|---|
-| GET | `/api/v1/libraries` | `levels` (APM, PM), `difficulties`, `focus_areas` with their competency lists, `industries` with the context used in question text, `difficulty_defaults`, `question_counts` |
+| GET | `/api/v1/libraries` | `levels` (APM, PM), `difficulties`, `focus_areas` with their competency lists, `industries` (taken from the question bank), `difficulty_defaults`, `question_counts`, `question_source` |
 | GET | `/api/v1/questions?focus_area=&difficulty=&level=&industry=` | Question set with `id`, `text` (industry placeholders filled), `time_limit_s`, `follow_ups_allowed`, `follow_ups` |
 
-Question ids are stable and are what a session and a report refer to. The question text itself lives
-in `backend/questions/*.md` and can be edited without a migration.
+Question ids are stable and are what a session and a report refer to. The questions come from the team's
+Google Sheet at startup; `backend/questions/*.md` holds the fallback set. Which one is being served is in
+`question_source` on both `/health` and `/libraries`. See
+[architecture/question-libraries.md](architecture/question-libraries.md).
 
 ## The interview
 
@@ -51,21 +53,28 @@ in `backend/questions/*.md` and can be edited without a migration.
 
 ```
 POST /api/v1/sessions
-{ "level": "APM", "industry": "fintech", "focus_area": "metrics", "difficulty": "medium" }
+{ "level": "APM", "industry": "fintech-and-payments", "focus_area": "metrics" }
 
 200 {
   "session": { "id": "s-...", "status": "in_progress", "timer_remaining_ms": 1200000,
-               "follow_ups_remaining": 5, "skips_remaining": 2, "current_question_id": "me-easy-01",
-               "current_turn_id": "t-...", ... },
-  "turn":     { "id": "t-...", "turn_no": 1, "role": "interviewer", "question_id": "me-easy-01",
-                "text": "At Northwind Pay, payment success rate dropped 8 percent ..." },
-  "question": { "id": "me-easy-01", "text": "...", "difficulty": "easy", "time_limit_s": 180,
+               "follow_ups_remaining": 5, "skips_remaining": 2, "current_question_id": "PM-0042",
+               "current_turn_id": "t-...", "difficulty": "medium",
+               "difficulty_requested": "easy", ... },
+  "turn":     { "id": "t-...", "turn_no": 1, "role": "interviewer", "question_id": "PM-0042",
+                "text": "Revenue fell 8 percent week over week. What do you do first?",
+                "category_label": "Metrics & Success Measurement" },
+  "question": { "id": "PM-0042", "text": "...", "difficulty": "medium", "time_limit_s": 240,
                 "follow_ups_allowed": 2 }
 }
 ```
 
-`level` and `focus_area` are required; `industry` defaults to `saas`; `difficulty` defaults from the
-level (`APM` easy, `PM` medium) until the team settles that mapping (brief 13.5).
+`level` and `focus_area` are required; `industry` defaults to the first industry in the library;
+`difficulty` defaults from the level (`APM` easy, `PM` medium) until the team settles that mapping
+(brief 13.5).
+
+`difficulty` can differ from `difficulty_requested`. If the bank has nothing at the requested level for
+that focus area, the nearest level is used and both values are returned. The bank has no easy questions
+today, so an APM interview runs at medium and says so.
 
 One active interview per user. A second start answers `409 already_running`, never a queue.
 
@@ -76,7 +85,7 @@ The client sends what the candidate said. Send `text` if the browser already has
 
 ```
 POST /api/v1/sessions/:id/answers
-{ "question_id": "me-easy-01", "text": "I would start by ..." }
+{ "question_id": "PM-0042", "text": "I would start by ..." }
 
 200 {
   "session": { ... },
@@ -99,7 +108,7 @@ This is the client's silence boundary, and it is the same call as `answers` with
 POST /api/v1/sessions/:id/turns/end
 {
   "event": "TURN_END",
-  "question_id": "me-easy-01",
+  "question_id": "PM-0042",
   "turn_id": 5,
   "silence_duration_ms": 3000,
   "audio_end_timestamp_ms": 46000,

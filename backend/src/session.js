@@ -10,7 +10,7 @@
 //   every question passes the output guard before it is served
 import { randomUUID } from 'node:crypto'
 import { fail, ok, created } from './http.js'
-import { fillTemplate, selectQuestion } from './questions.js'
+import { fillTemplate, selectQuestion, difficultiesFor, nearestDifficulty } from './questions/index.js'
 
 const TURN_PAD = 600 // bytes of overhead per stored turn, so the size cap counts structure too
 
@@ -98,9 +98,11 @@ export function makeSessions(ctx) {
   async function askQuestion(session, at, { isFollowUp = false, text = null, questionId = null } = {}) {
     const turns = await store.listTurns(session.id)
     const turnNo = (turns.at(-1)?.turn_no || 0) + 1
+    const source = questionId ? lib.byId.get(questionId) : null
     const turn = {
       id: newId('t'), session_id: session.id, turn_no: turnNo, role: 'interviewer',
       question_id: questionId, text, is_follow_up: isFollowUp, submitted: false, skipped: false,
+      category_label: source?.sheet_competency || (source ? focusArea(source.category)?.label : null) || null,
       started_at_ms: 0, created_at: iso(at),
     }
     await store.addTurn(turn)
@@ -121,6 +123,7 @@ export function makeSessions(ctx) {
         level: session.level,
         askedIds: session.questions_asked,
         seed: session.id,
+        industryValue: session.industry_value || null,
       })
       if (!q) break
       session.questions_asked.push(q.id)
@@ -146,17 +149,22 @@ export function makeSessions(ctx) {
     if (!lib.levels.some((l) => l.id === level)) return { error: fail(400, 'invalid_input', `level must be one of: ${lib.levels.map((l) => l.id).join(', ')}`) }
     const focus = String(body.focus_area || body.category || '')
     if (!focusArea(focus)) return { error: fail(400, 'invalid_input', `focus_area must be one of: ${Object.keys(lib.categories).join(', ')}`) }
-    const industryId = String(body.industry || 'saas')
-    if (!industryById(industryId)) return { error: fail(400, 'invalid_input', `industry must be one of: ${lib.industries.map((i) => i.id).join(', ')}`) }
+    const industryId = String(body.industry || lib.industries[0]?.id || '')
+    const industry = industryById(industryId)
+    if (!industry) return { error: fail(400, 'invalid_input', `industry must be one of: ${lib.industries.map((i) => i.id).join(', ')}`) }
     const requested = body.difficulty ? String(body.difficulty) : ''
     if (requested && !lib.difficulties.includes(requested)) return { error: fail(400, 'invalid_input', `difficulty must be one of: ${lib.difficulties.join(', ')}`) }
     // How setup choices map to difficulty is still an open decision (brief 13.5); this is the documented default.
-    const difficulty = requested || lib.difficulty_defaults[level] || 'medium'
+    // If the library has nothing at that level for the chosen focus area, the nearest level is used and recorded.
+    const wantedDifficulty = requested || lib.difficulty_defaults[level] || 'medium'
+    const difficulty = nearestDifficulty(difficultiesFor(lib, focus), wantedDifficulty)
 
     const at = now()
     const session = {
       id: newId('s'), user_id: user.id, level, industry: industryId, focus_area: focus, difficulty,
       difficulty_source: requested ? 'requested' : 'level_default',
+      difficulty_requested: wantedDifficulty,
+      industry_value: industry.value || null,
       time_limit_ms: cfg.interviewMinutes * 60_000,
       timer_remaining_ms: cfg.interviewMinutes * 60_000,
       status: 'in_progress', end_reason: null,

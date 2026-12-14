@@ -2,3 +2,4 @@ node_modules
 dist
 .env
 backend/.data
+docs/ProManAI-backend-docs.pdf

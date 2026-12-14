@@ -4,6 +4,33 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 
 ---
 
+## 2026-12-14 (later) - Question bank from the sheet, one host, and the docs pack
+
+**What changed**
+- The service now serves the team's question bank from Google Sheets: `PM_Interview_Question_Bank_2026`, tab `QUESTION BANK`, 769 prompts, read over the Sheet's CSV endpoint at startup. No copy in the repo, no import step. The 15 sheet competencies fold into the five focus areas through a map in `backend/questions/_meta.json`; an unmapped competency is filed under Product Sense and reported on `/api/v1/health`.
+- The 30 repo questions stay as the fallback when the sheet is unreachable, times out or answers with an error. `/api/v1/health` and `/api/v1/libraries` report `question_source.kind` (`sheet`, `markdown` or `markdown-fallback`) with the reason, so nobody has to guess which questions an interview used.
+- Session difficulty is now honest: if the bank has nothing at the requested level for that focus area, the nearest level is used and both values are stored (`difficulty_requested`, `difficulty`). The bank has no easy questions today, so APM interviews run at medium and say so.
+- Industry now narrows question selection: the chosen industry first, then `Cross-industry`, then anything left.
+- Hosting is Netlify only. The backend's Vercel adapter is removed; `vercel.json` is back to exactly what it was before this work, so the prototype's front-end preview is untouched.
+- Docs pack in the MentorCloud shape, 29 pages: hub, onboarding, five architecture pages, product scope, stack, REST reference, frontend guide, four how-tos, three reference pages, four new decision records with an index of what is still open and who owns it, roadmap, and the prototype notes as an appendix.
+- `docs/ProManAI-backend-docs.pdf`: the whole pack as one file with a cover, a contents page with page numbers and working links between sections. It is generated, not committed: `python3 docs/build-pdf.py` rebuilds it, so the repository stays text-only and patches apply cleanly.
+
+**Tested**
+- `npm run test:backend`: 31 tests passing (22 API, 9 question bank). The question-bank tests cover the CSV reader (quotes, commas, doubled quotes, CRLF), the sheet mapping (en dash difficulty, compound priority, unmapped competency, derived limits), the loader serving the sheet, the fallback on error and on timeout, markdown mode never touching the network, industry preference and difficulty replacement.
+- The real sheet loaded live on 2026-12-14: 769 questions, all 15 competencies mapped, 10 industries, 854 ms.
+- The PDF was rendered and its pages inspected: cover, contents with page numbers, section breaks, tables and code blocks.
+
+**Decisions**
+- Hosting: Netlify only, recorded as 0007.
+- Storage: Neon Postgres, no Supabase, recorded as 0008.
+- Questions: the sheet is the source, repo files are the fallback, recorded as 0009.
+- No sign-in in this build, identity seam kept, recorded as 0010.
+
+**Blockers / open**
+- Branch is local: pushing needs a GitHub credential.
+- Not deployed: the Netlify site and the Neon database are account actions.
+- The Postgres store has still not run against a live database.
+
 ## 2026-12-14 - Backend service (branch `backend-service`)
 
 **What changed**

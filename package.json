@@ -12,7 +12,7 @@
     "test:api": "node server/smoke.test.js",
     "api:backend": "node backend/server.js",
     "dev:backend": "concurrently -k -n backend,web \"node backend/server.js\" \"vite\"",
-    "test:backend": "node --test backend/test/api.test.js",
+    "test:backend": "node --test backend/test/api.test.js backend/test/questions.test.js",
     "db:migrate": "node backend/scripts/migrate.js",
     "db:purge": "node backend/scripts/purge.js"
   },

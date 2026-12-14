@@ -75,22 +75,23 @@ still the account's business: if a key does not have access to one, set the vari
 | Platform | What it is used for | Where it is configured | State |
 |---|---|---|---|
 | Netlify | Hosting the SPA and running the backend as a function | `netlify.toml`, `netlify/functions/api.mjs`; `/api/*` redirects to the function | Configured and exercised against a simulated event. Not deployed from this build |
-| Vercel | Hosting the SPA and running the backend as serverless functions | `vercel.json`, `api/[...path].js`; the SPA rewrite excludes `/api/` | Configured. This is the host the prototype already deploys to. Not deployed from this build |
 | Neon | Postgres database | `DATABASE_URL`, `STORE=postgres`, `npm run db:migrate` | Driver and schema written and tested against a fake client. No database provisioned |
 | GitHub | Code, branches, review | `github.com/saadurya/PromanaiPrototype`, branch `backend-service` | Committed locally, not pushed |
 | Google Sheets | The question bank of record | `PM_Interview_Question_Bank_2026` | Read by people, not by the service (see below) |
 | Google Drive | Team docs, call recordings, the docs pack | The shared team folder | Used by people |
 | Jira | Work tracking | `mitulkumarpm.atlassian.net`, project SCRUM, board 1 | Used by the team |
 
-Either host works; the backend does not care which. On both, the deployed function needs
-`DATABASE_URL`, because an in-memory store does not survive between invocations.
+Netlify is the one host for the backend: one deployment path, one set of environment variables. The
+prototype's existing Vercel preview is untouched and stays a front-end-only preview; it does not host the
+backend. The deployed function needs `DATABASE_URL`, because an in-memory store does not survive between
+invocations.
 
 ## Storage: what data sits where
 
 | Data | Where it sits | Retention and access |
 |---|---|---|
-| Question library the service serves | `backend/questions/*.md` plus `_meta.json` in the repo: 30 questions, 5 focus areas, 3 difficulties, 10 industries | Versioned in git. Edited by pull request, no migration |
-| Question bank of record | Google Sheet `PM_Interview_Question_Bank_2026`: 769 prompts, 15 competencies, with ID, competency, priority, difficulty, question, subskill, context, industry, evidence and source columns | Owned by her Google account. The service does not read it yet |
+| Question bank the service serves | Google Sheet `PM_Interview_Question_Bank_2026`, tab `QUESTION BANK`: 769 prompts, 15 competencies, with ID, competency, priority, difficulty, question, subskill, context, industry, evidence and source columns. Read over the Sheet's CSV endpoint at startup and held in memory | The team edits the sheet. The sheet stays readable by link, which is what lets the service read it |
+| Question fallback | `backend/questions/*.md` plus `_meta.json` in the repo: 30 questions, 5 focus areas, 3 difficulties | Versioned in git. Served only when the sheet cannot be read, and reported as such |
 | Identity | Postgres `users` and `tokens` tables. The bearer token is stored only as a SHA-256 hash | Kept until the account is deleted |
 | Interview sessions and turns | Postgres `sessions` and `turns`, the full record in `data jsonb` | Kept until the candidate deletes the interview |
 | Evaluations and reports | Postgres `evaluations`, `data jsonb`, with a `delete_after` date | Deleted 30 days after creation, purged on read and by `npm run db:purge` |
@@ -101,27 +102,20 @@ Either host works; the backend does not care which. On both, the deployed functi
 
 Nothing in the repo holds user data or secrets: `.env` is gitignored, `.env.example` holds names only.
 
-### The question bank, honestly
+### How the question bank is read
 
-The team's question bank is the Google Sheet. This build serves 30 questions from markdown files in
-the repo, written from the prototype and the 1 December design, because a deployed function has no
-Google credentials to read a private Sheet.
+The service reads the Sheet itself, through the CSV endpoint Google publishes for a link-readable
+spreadsheet, so there is no copy in the repo and no import step to forget. No credentials are involved:
+nothing is stored in the repo, and the sheet stays the single place the team edits.
 
-The Sheet's columns already map onto what the backend needs, so a loader is a small piece of work, not
-a redesign:
+- One fetch per cold start, about 850 ms and 230 KB, then held in memory for the life of the instance.
+- The header row is found by name, so column order can change.
+- A competency that is not in the map is filed under Product Sense and reported on `/api/v1/health`
+  rather than dropped.
+- If the sheet is unreachable, times out after 6 seconds or answers with an error, the 30 repo questions
+  serve instead and `/api/v1/health` says `markdown-fallback` with the reason.
 
-| Sheet column | Backend field |
-|---|---|
-| `ID` | `question.id` |
-| `Competency / category` | `question.category` (mapped to one of the five focus areas) |
-| `Difficulty` | `question.difficulty` |
-| `Interview question` | `question.text` |
-| `Industry`, `Product / brand context` | template values for `{industry}`, `{company}`, `{context}` |
-| `Priority` | selection order |
-
-Doing it needs one of: a service account with read access to the Sheet, a published CSV export, or a
-build step that pulls the Sheet into `backend/questions/`. The last one keeps the service keyless and
-is the option I would take first.
+The full mapping is in [architecture/question-libraries.md](architecture/question-libraries.md).
 
 ## Deliberately absent, and why
 
@@ -131,6 +125,7 @@ is the option I would take first.
 | Raw voice retention | Voice retention, consent and deletion are open (brief 13.6). Storing candidate audio before that is settled would be the wrong default, so only timing metadata is kept |
 | Supabase | The team set it aside over an unresolved safety concern. Storage is Neon Postgres, and the decision record says so |
 | Real model calls | No keys in this environment. Four stubs keep the service end to end and make the swap a one-line change |
+| A copy of the question bank in the repo | The sheet is read directly, so there is one place to edit and nothing to re-import |
 | A background queue | Evaluation runs inside the request. That is why the Vercel function is given a 60 second `maxDuration`; a queue is the next step if evaluation gets slower |
 | A shared rate limiter | The limiter is in process, so it is per instance. Multi-instance deployments should move it into Postgres or Redis |
 | Email, analytics, third-party trackers | Nothing in the product needs them yet, and none of them belong in a first build |

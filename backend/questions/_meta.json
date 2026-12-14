@@ -169,5 +169,34 @@
     "PM": "medium"
   },
   "closing_line": "Thank you, that is all the time we have. I will prepare your feedback report now.",
-  "wrap_up_question": "Is there anything you would like to add before we wrap up?"
+  "wrap_up_question": "Is there anything you would like to add before we wrap up?",
+  "sheet": {
+    "note": "Where the question bank lives and how its columns map onto this backend. Edit the map here if the sheet adds a competency; nothing else needs changing.",
+    "spreadsheet_id": "1pkHkY94wBEkqZ4_hjf9IiRpvEi7HR-0roZXHcPZC_Zo",
+    "sheet_name": "QUESTION BANK",
+    "default_category": "product-sense",
+    "difficulty_map": {
+      "easy": "easy",
+      "easy-medium": "medium",
+      "medium": "medium",
+      "hard": "hard"
+    },
+    "competency_map": {
+      "Product Design / 0-to-1": "product-sense",
+      "Product Improvement & UX": "product-sense",
+      "AI Product Management & LLMs": "product-sense",
+      "Technical Architecture & APIs": "product-sense",
+      "Metrics & Success Measurement": "metrics",
+      "Root Cause Analysis (RCA)": "metrics",
+      "Experimentation & A/B Testing": "metrics",
+      "Product Strategy & GTM": "strategy",
+      "Growth, Retention & Monetization": "strategy",
+      "Estimation & Market Sizing": "strategy",
+      "Trust, Safety & Risk": "strategy",
+      "Execution, Launch & Delivery": "execution",
+      "Prioritization & Trade-offs": "execution",
+      "Behavioral, Leadership & Stakeholders": "behavioral",
+      "Product Judgment, Fit & Motivation": "behavioral"
+    }
+  }
 }
