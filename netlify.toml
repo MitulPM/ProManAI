@@ -1,0 +1,19 @@
+# Netlify deployment. The backend is one function behind a redirect, so /api/v1/... keeps working.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+# Backend first, so the single-page-app fallback below never swallows an API call.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

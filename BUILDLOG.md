@@ -4,6 +4,33 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 
 ---
 
+## 2026-12-14 - Backend service (branch `backend-service`)
+
+**What changed**
+- New `backend/` service, deployable as Vercel serverless functions (`api/[...path].js`), no framework and no build step: sessions, question serving with ids, turns, the TURN_END boundary, evaluation behind the output guard, report, learning plan and progress.
+- Storage is Neon Postgres (`STORE=postgres`) with a dependency-free in-memory store as the default, so the service runs with no database. Both stores implement one interface; `backend/src/store/schema.sql` is the schema.
+- Question libraries are editable markdown files in `backend/questions/` (30 questions across the five focus areas, three difficulties, APM/PM), parsed at boot with file and id in any error.
+- Four model interfaces with working stubs (ASR, next-turn LLM, TTS, evaluator) and a real adapter each, selected by environment variable. `/api/v1/health` reports which are live.
+- Identity seam for the login decision's option 3: anonymous token now, accounts later, nothing else in the engine reads the user beyond its id.
+- Rules enforced server-side: one active interview, 20 minute clock charged per call with a 30 second cap, 2 minute drop detection, 5 follow-ups per session, 2 skips, answer and session size caps, 5 evaluation attempts, 30 day evaluation retention, every question and report through the guard with the overall score recomputed.
+- Docs: `backend/README.md` (run, deploy, stub swap, layout), `docs/backend-rest.md` (the front end's contract) and `docs/stack.md` (every technology with its exact version, the platforms, where each kind of data sits, and what is deliberately absent).
+- Netlify adapter as well as Vercel: `netlify.toml` plus `netlify/functions/api.mjs` behind the same router, exercised against a simulated function event. Either host works, and both need `DATABASE_URL`.
+- Model defaults set to ids checked against the providers' docs on the day: `qwen3-asr-flash`, `qwen-flash`, `claude-sonnet-5-5` with `anthropic-version: 2026-10-21`.
+
+**Tested**
+- `npm run test:backend`: 22 end-to-end tests, all passing. Covers the full flow (start to report to plan), one-active-interview, the follow-up quota, skips, the clock and the time-up end, drop and resume, identity isolation, a guard-rejected report being retryable and never blank, invented quotes stripped, attempt cap, retention purge, TURN_END with audio metadata and with only the silence boundary, bad JSON/route/method, and the Postgres store's SQL against a fake client.
+- Manual run of `node backend/server.js` with curl through identity, start, answer, end and evaluation; responses inspected.
+- Not run against a live Neon database, and not deployed to Vercel or Netlify: all three need accounts this build does not have.
+
+**Decisions**
+- Hosting on Vercel serverless, storage on Neon, no Supabase; question libraries as repo data files, not database rows.
+- No sign-in in this build (login decision option 3); identity seam kept so accounts can be added without rewriting the engine.
+- Rubric shipped as a documented placeholder (five competencies, 1-5 in half steps, equal weights, overall = mean) because the rubric itself is still an open decision.
+- Raw audio is not stored by default; only metadata, because voice retention is still open.
+
+**Blockers / open**
+- Branch is local: pushing needs a GitHub token for the repo, and deploying needs the owner's Vercel project and a Neon database.
+
 ## 2026-11-18 — Remaining prototype tickets (SCRUM-16, SCRUM-17, SCRUM-18, SCRUM-19, SCRUM-20) + docs (SCRUM-12, SCRUM-13, SCRUM-21, SCRUM-22)
 
 **What changed**

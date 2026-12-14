@@ -1,0 +1,146 @@
+# Stack, platforms and storage
+
+Every technology in the ProManAI build, its exact version, what it is used for and where it runs.
+Then the platforms, then exactly where each kind of data sits, then what is deliberately not there.
+
+One rule for this page: a version is written here only if it was read from the code or the
+provider's own documentation on 2026-12-14. Anything that could not be checked says so.
+
+## The shape of it
+
+```
+  Browser                                    Server                         Data
+  -------                                    ------                         ----
+  React 19 SPA (Vite build)                  Node 20+ function              Postgres (Neon)
+    pages, setup, live, report                 router (no framework)          users, tokens
+    Web Speech API: voice out, STT in          session engine                 sessions, turns
+    Silero VAD (target design, not built)      question library               evaluations (30 day)
+    localStorage: token, drafts                output guard                   plans
+                                               evaluation pipeline
+                                                     |
+                                                     v
+                                               model providers
+                                               ASR / small LLM / TTS / evaluator
+                                               (stub by default, no key needed)
+```
+
+The backend has no framework and no runtime dependency by default. It is `node:http` on the server,
+one function on the host, and the same router in tests. `pg` is the only dependency it can use, and it
+is loaded only when `STORE=postgres`.
+
+## Application stack
+
+| Technology | Exact version | What it is used for | Where it runs |
+|---|---|---|---|
+| React | 19.3.0 | The whole UI | Browser |
+| React DOM | 19.3.0 | Rendering | Browser |
+| React Router | 7.18.4 | Client-side routes (`/home`, `/dashboard`, `/interview/live`, ...) | Browser |
+| TypeScript | 7.0.2 | Types for the front end | Build time |
+| Vite | 8.3.3 | Dev server and production build | Build, then static files |
+| @vitejs/plugin-react | 6.1.2 | React support in Vite | Build |
+| @types/react, @types/react-dom | 19.3.0 each | Type packages | Build time |
+| @fontsource-variable/bricolage-grotesque | 5.3.0 | Display font, self-hosted | Browser |
+| @fontsource-variable/hanken-grotesk | 5.3.0 | Body font, self-hosted | Browser |
+| concurrently | 10.0.5 | Runs the API and the Vite dev server together | Local development |
+| Node.js | 22.24.0 (tested on; needs 20 or newer) | Runs the backend | Server / function runtime |
+| npm | 10.9.9 | Install and scripts | Build time |
+| `node:http`, `node:crypto` | Built into Node 22 | The server, ids, token hashing | Server |
+| pg (node-postgres) | 8.23.1 | Postgres client, loaded only for `STORE=postgres` | Server |
+| Postgres | Version chosen by Neon; not provisioned in this build | Stores users, sessions, turns, evaluations, plans | Neon |
+| Web Speech API | Built into the browser, version follows the browser | Prototype voice: speech synthesis and speech to text | Browser |
+| localStorage | Built into the browser | Bearer token, answer drafts | Browser |
+
+Designed on the 1 December call and not built yet: **Silero VAD** running in the browser through
+**ONNX Runtime Web** for turn detection. Until it exists the client sends TURN_END from whatever
+silence detection it has; the backend accepts it either way.
+
+## Model providers
+
+All four default to a stub, so the service runs with no keys. Each one swaps with one environment
+variable, and `GET /api/v1/health` reports which are live.
+
+| Slot | Default model | Provider and endpoint | What it does |
+|---|---|---|---|
+| Speech to text | `qwen3-asr-flash` (Qwen3-ASR-Flash) | DashScope OpenAI-compatible transcription endpoint | Turns a recorded answer into text |
+| Per-turn decision | `qwen-flash` | DashScope OpenAI-compatible chat, `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | Follow-up or next question |
+| Interviewer voice | no model pinned | Any OpenAI-compatible `/audio/speech` | Speaks the question |
+| Evaluation | `claude-sonnet-5-5` | Anthropic Messages API, `anthropic-version: 2026-10-21` | Scores the finished interview against the rubric |
+
+Model ids were checked against the providers' own pages on 2026-12-14: the Anthropic models overview,
+the Model Studio base URL and text generation pages, and the Qwen3-ASR-Flash model page. A model id is
+still the account's business: if a key does not have access to one, set the variable to one it does.
+
+## Platforms
+
+| Platform | What it is used for | Where it is configured | State |
+|---|---|---|---|
+| Netlify | Hosting the SPA and running the backend as a function | `netlify.toml`, `netlify/functions/api.mjs`; `/api/*` redirects to the function | Configured and exercised against a simulated event. Not deployed from this build |
+| Vercel | Hosting the SPA and running the backend as serverless functions | `vercel.json`, `api/[...path].js`; the SPA rewrite excludes `/api/` | Configured. This is the host the prototype already deploys to. Not deployed from this build |
+| Neon | Postgres database | `DATABASE_URL`, `STORE=postgres`, `npm run db:migrate` | Driver and schema written and tested against a fake client. No database provisioned |
+| GitHub | Code, branches, review | `github.com/saadurya/PromanaiPrototype`, branch `backend-service` | Committed locally, not pushed |
+| Google Sheets | The question bank of record | `PM_Interview_Question_Bank_2026` | Read by people, not by the service (see below) |
+| Google Drive | Team docs, call recordings, the docs pack | The shared team folder | Used by people |
+| Jira | Work tracking | `mitulkumarpm.atlassian.net`, project SCRUM, board 1 | Used by the team |
+
+Either host works; the backend does not care which. On both, the deployed function needs
+`DATABASE_URL`, because an in-memory store does not survive between invocations.
+
+## Storage: what data sits where
+
+| Data | Where it sits | Retention and access |
+|---|---|---|
+| Question library the service serves | `backend/questions/*.md` plus `_meta.json` in the repo: 30 questions, 5 focus areas, 3 difficulties, 10 industries | Versioned in git. Edited by pull request, no migration |
+| Question bank of record | Google Sheet `PM_Interview_Question_Bank_2026`: 769 prompts, 15 competencies, with ID, competency, priority, difficulty, question, subskill, context, industry, evidence and source columns | Owned by her Google account. The service does not read it yet |
+| Identity | Postgres `users` and `tokens` tables. The bearer token is stored only as a SHA-256 hash | Kept until the account is deleted |
+| Interview sessions and turns | Postgres `sessions` and `turns`, the full record in `data jsonb` | Kept until the candidate deletes the interview |
+| Evaluations and reports | Postgres `evaluations`, `data jsonb`, with a `delete_after` date | Deleted 30 days after creation, purged on read and by `npm run db:purge` |
+| Audio | Postgres `audio_segments`, metadata only: turn, start and end milliseconds, byte count, MIME type. The audio itself is not stored | `delete_after` 30 days. `RETAIN_AUDIO=true` would store bytes, and is off |
+| Learning plans and progress | Postgres `plans`, `data jsonb` | Kept until deleted |
+| Token and answer drafts in the browser | `localStorage` on the candidate's device | Cleared on sign-out or by the browser |
+| Supabase | Nothing. No table, no project, no key | Not used at all |
+
+Nothing in the repo holds user data or secrets: `.env` is gitignored, `.env.example` holds names only.
+
+### The question bank, honestly
+
+The team's question bank is the Google Sheet. This build serves 30 questions from markdown files in
+the repo, written from the prototype and the 1 December design, because a deployed function has no
+Google credentials to read a private Sheet.
+
+The Sheet's columns already map onto what the backend needs, so a loader is a small piece of work, not
+a redesign:
+
+| Sheet column | Backend field |
+|---|---|
+| `ID` | `question.id` |
+| `Competency / category` | `question.category` (mapped to one of the five focus areas) |
+| `Difficulty` | `question.difficulty` |
+| `Interview question` | `question.text` |
+| `Industry`, `Product / brand context` | template values for `{industry}`, `{company}`, `{context}` |
+| `Priority` | selection order |
+
+Doing it needs one of: a service account with read access to the Sheet, a published CSV export, or a
+build step that pulls the Sheet into `backend/questions/`. The last one keeps the service keyless and
+is the option I would take first.
+
+## Deliberately absent, and why
+
+| Not in this build | Why |
+|---|---|
+| Sign-in and accounts | The login decision is still open. This build follows its own recommendation, option 3: public now, accounts later. The identity seam exists so accounts can be added without rewriting the engine |
+| Raw voice retention | Voice retention, consent and deletion are open (brief 13.6). Storing candidate audio before that is settled would be the wrong default, so only timing metadata is kept |
+| Supabase | The team set it aside over an unresolved safety concern. Storage is Neon Postgres, and the decision record says so |
+| Real model calls | No keys in this environment. Four stubs keep the service end to end and make the swap a one-line change |
+| A background queue | Evaluation runs inside the request. That is why the Vercel function is given a 60 second `maxDuration`; a queue is the next step if evaluation gets slower |
+| A shared rate limiter | The limiter is in process, so it is per instance. Multi-instance deployments should move it into Postgres or Redis |
+| Email, analytics, third-party trackers | Nothing in the product needs them yet, and none of them belong in a first build |
+| Terms of Service and Privacy Policy | Required before real candidates use it (brief 13.6), not written |
+
+## How these versions were checked
+
+- Front end versions: `package-lock.json` (lockfile version 3) in the repo, read 2026-12-14.
+- Node and npm: the machine this was built and tested on, `node --version`, `npm --version`.
+- Model ids: the providers' own documentation, read 2026-12-14.
+- Postgres version: not checked. No database was provisioned, and Neon chooses it.
+
+_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
