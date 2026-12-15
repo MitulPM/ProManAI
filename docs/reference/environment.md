@@ -48,7 +48,7 @@ database either way.
 | `STORAGE_DRIVER` | `memory` | `memory` (this process only), `local` (a directory), `mega` (a free MEGA account), `s3` (any S3-compatible bucket) |
 | `STORAGE_PREFIX` | `promanai` | Key prefix inside an `s3` bucket |
 | `STORAGE_LOCAL_DIR` | `.data/objects` | Directory for `STORAGE_DRIVER=local` |
-| `MEGA_SESSION` | none | A MEGA session string from `npm run storage:session`. The right choice on Vercel: no password login on a cold start |
+| `MEGA_SESSION` | none | A MEGA session string from `npm run storage:session`, held outside the repository. The right choice on Vercel: no password login on a cold start. Regenerate it with the vault password if it is ever revoked |
 | `MEGA_EMAIL`, `MEGA_PASSWORD` | none | The other way to sign in to MEGA, for a local run |
 | `MEGA_FOLDER` | `ProManAI` | The folder inside the MEGA account |
 | `STORAGE_ENDPOINT` | none | S3-compatible endpoint, for example `https://<account>.r2.cloudflarestorage.com` |

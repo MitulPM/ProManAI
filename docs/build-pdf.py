@@ -33,6 +33,7 @@ DOCS = [
     ("how-to/deploy.md", "Deploy it"),
     ("how-to/edit-questions.md", "Edit questions"),
     ("how-to/connect-the-frontend.md", "Connect the front end"),
+    ("how-to/mega-storage.md", "Store interview audio on MEGA"),
     ("reference/errors.md", "Error codes"),
     ("reference/environment.md", "Environment variables"),
     ("reference/routes.md", "Client routes"),

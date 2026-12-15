@@ -84,7 +84,7 @@ still the account's business: if a key does not have access to one, set the vari
 | Vercel | Hosting the SPA and running the backend as a serverless function | `vercel.json`, `api/[...path].js`; `/api/` is kept out of the SPA rewrite and the function gets 60 seconds | Configured and exercised against a simulated function event. Not deployed from this build |
 | Neon | Postgres database | `DATABASE_URL`, `STORE=postgres`, `npm run db:migrate` | Driver and schema written and tested against a fake client. No database provisioned |
 | GitHub | Code, branches, review | `github.com/saadurya/PromanaiPrototype`, branch `backend-service` | Pushed to `backend-service`; `main` untouched, no pull request |
-| MEGA | Free object storage for interview audio | `STORAGE_DRIVER=mega`, `MEGA_SESSION` or `MEGA_EMAIL`/`MEGA_PASSWORD`, `MEGA_FOLDER` | Driver written and tested against a fake client. No account connected |
+| MEGA | Free object storage for interview audio | `STORAGE_DRIVER=mega`, `MEGA_SESSION`, `MEGA_FOLDER`; the login is in the team vault | Account live since 2026-12-15 (`mysticviolet2026@gmail.com`, free plan, 21 GB). Driver tested against the real account: put, read back with a matching SHA-256, list, delete. MEGA's developer approval drafted, not yet sent |
 | Google Sheets | The question bank of record | `PM_Interview_Question_Bank_2026` | Read by people, not by the service (see below) |
 | Google Drive | Team docs, call recordings, the docs pack | The shared team folder | Used by people |
 | Jira | Work tracking | `mitulkumarpm.atlassian.net`, project SCRUM, board 1 | Used by the team |

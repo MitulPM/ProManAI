@@ -3,6 +3,11 @@
 ## Status
 Decided, 2026-12-15. Provider chosen from the two the team named (TeraBox, MEGA).
 
+Update, 2026-12-15: a MEGA account exists for this (`mysticviolet2026@gmail.com`, free plan, folder
+`ProManAI`), the session string is set outside the repository, and the driver passed a live put, read
+back, SHA-256 check, list and delete against it. MEGA's developer approval (clause 23) is drafted and
+not yet sent. Setup and limits: [../how-to/mega-storage.md](../how-to/mega-storage.md).
+
 ## Context
 The database question was settled in 0008: records live in Neon Postgres, free tier. Records are not
 files. Interview audio is a file, and the owner asked for it to sit on free cloud storage rather than a
@@ -58,8 +63,9 @@ stored flat inside that folder, one file per segment, named after the object key
   returns it base64 to the authenticated owner. No public link is created, so nothing on MEGA is shared.
 - MEGA is not built to be a backend for a busy application: one session, a flat namespace, and no
   concurrency story. That is acceptable for a prototype and is a reason to move to `s3` before scale.
-- The MEGA driver is tested against a fake client. It has not been run against a live MEGA account,
-  because there is no account in this environment. The first live run is the first thing to try.
+- The MEGA driver is tested against a fake client in the test suite, and was then run against the live
+  account: `npm run storage:check` writes one small object, reads it back, compares the SHA-256, lists
+  it and deletes it. That check passes as of 2026-12-15.
 - TeraBox stays a candidate if the team wants it, as a fifth driver, once an application is approved.
 
 ## Related

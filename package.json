@@ -15,7 +15,8 @@
     "test:backend": "node --test backend/test/api.test.js backend/test/questions.test.js backend/test/storage.test.js",
     "db:migrate": "node backend/scripts/migrate.js",
     "db:purge": "node backend/scripts/purge.js",
-    "storage:session": "node backend/scripts/storage-session.js"
+    "storage:session": "node backend/scripts/storage-session.js",
+    "storage:check": "node backend/scripts/storage-check.js"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

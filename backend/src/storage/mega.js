@@ -15,7 +15,11 @@ export function makeMegaStorage(config = {}, { megajs } = {}) {
   const keyFromName = (name) => String(name).split('__').join('/')
 
   async function connect() {
-    const lib = megajs || (await import('megajs'))
+    let lib = megajs
+    if (!lib) {
+      try { lib = await import('megajs') }
+      catch (e) { throw new StorageError('megajs is not installed. Run npm install, or use another STORAGE_DRIVER.', { code: 'mega_client_missing', cause: e }) }
+    }
     const Storage = lib.Storage || lib.default?.Storage
     if (!Storage) throw new StorageError('megajs did not export Storage.', { code: 'mega_client' })
     let storage
@@ -30,6 +34,8 @@ export function makeMegaStorage(config = {}, { megajs } = {}) {
       throw new StorageError('STORAGE_DRIVER=mega needs MEGA_SESSION, or MEGA_EMAIL and MEGA_PASSWORD.', { code: 'mega_config' })
     }
     await storage.ready
+    // A session string restores the login but not the file tree: root is only populated by a reload.
+    if (!storage.root || !storage.root.children) await storage.reload()
     return storage
   }
 
@@ -54,7 +60,8 @@ export function makeMegaStorage(config = {}, { megajs } = {}) {
     async put(key, body, opts = {}) {
       const buf = toBuffer(body)
       const dir = await folder()
-      const upload = dir.upload({ name: fileName(key), size: buf.length }, buf)
+      // megajs encrypts the buffer it is given in place, so hand it a copy: the caller's bytes must not change.
+      const upload = dir.upload({ name: fileName(key), size: buf.length }, Buffer.from(buf))
       const file = await (upload.complete || upload)
       if (!file) throw new StorageError(`MEGA did not return the uploaded file for ${key}.`, { code: 'mega_upload', key })
       return { key, bytes: buf.length, driver: 'mega', node: file.nodeId || null, contentType: opts.contentType || 'application/octet-stream' }
@@ -73,7 +80,11 @@ export function makeMegaStorage(config = {}, { megajs } = {}) {
     async remove(key) {
       const file = await findFile(key)
       if (!file) return false
+      const parent = file.parent
       await file.delete(true)
+      // The client keeps its own copy of the folder listing; drop the file from it so a head after
+      // a delete answers from the truth rather than the cache.
+      if (parent && Array.isArray(parent.children)) parent.children = parent.children.filter((c) => c !== file && c.nodeId !== file.nodeId)
       return true
     },
     async list(keyPrefix = '') {

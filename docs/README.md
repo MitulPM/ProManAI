@@ -42,6 +42,7 @@ other two are out of scope for it: [product/scope.md](product/scope.md).
 - [how-to/deploy.md](how-to/deploy.md) - Vercel, Neon, and the two environment variables that matter
 - [how-to/edit-questions.md](how-to/edit-questions.md) - add or change a question in the bank
 - [how-to/connect-the-frontend.md](how-to/connect-the-frontend.md) - point the UI at the service
+- [how-to/mega-storage.md](how-to/mega-storage.md) - the MEGA account behind interview audio: what exists, how to set it up again, what is still open
 
 **Reference (look-ups)**
 - [backend-rest.md](backend-rest.md) - every endpoint, request and response

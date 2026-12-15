@@ -90,8 +90,14 @@ STORAGE_DRIVER=mega MEGA_SESSION='{"..."}' RETAIN_AUDIO=true npm run api:backend
 
 The signature for the `s3` driver is computed in `src/storage/sigv4.js` with no dependency, and its
 expected values in the tests were produced independently with botocore. The `mega` driver uses
-`megajs`, imported only when that driver is selected. Both are covered by tests against fakes; neither
-has been run against a live account or bucket, because this environment has no credentials for one.
+`megajs`, imported only when that driver is selected. Both are covered by tests against fakes, and the
+`mega` driver was also run against the live account: `npm run storage:check` writes one small object,
+reads it back, compares the SHA-256, lists it and deletes it. The `s3` driver has not been run against a
+live bucket.
+
+Two things that bite when setting MEGA up: a session string restores the login but not the file tree
+(the driver reloads once on connect), and `storage.close()` logs the session out, so the script that
+prints a session string exits instead of closing. See [../docs/how-to/mega-storage.md](../docs/how-to/mega-storage.md).
 
 Audio is read back through `GET /api/v1/sessions/:id/audio/:segment_id`, for the owner only. No public
 link is ever created on the provider. `npm run db:purge` deletes expired objects before their records.

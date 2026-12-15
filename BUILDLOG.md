@@ -4,6 +4,28 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 
 ---
 
+## 2026-12-15 (later) - MEGA account live, storage path proven end to end
+
+**What changed**
+- A MEGA account now exists for ProManAI: `mysticviolet2026@gmail.com`, free plan, 21 GB, folder `ProManAI`. Created and email-verified on 2026-12-15. The login is in the team vault; the recovery key was not downloaded.
+- The session string is generated and held outside the repository. `npm run storage:session` prints it; the script no longer calls `storage.close()`, because closing logs out the session it just printed.
+- Three bugs found by running it for real, all fixed: a session string restores the login but not the file tree, so the driver reloads once on connect; `megajs` encrypts the buffer it is given in place, so the driver uploads a copy; the client keeps its own folder listing, so a delete now drops the file from that listing and a later head answers from the truth.
+- New `npm run storage:check`: writes one small object, reads it back, compares the SHA-256, lists it, removes it and confirms it is gone. It prints the driver, the key and each step, and exits non-zero on failure.
+- Docs: a new how-to page for the MEGA setup and its limits, plus updates to stack, deploy, environment reference, decision 0011 and the backend README. The developer-approval request is drafted, not sent.
+
+**Tested**
+- `npm run storage:check` against the live account, 2026-12-15: put 48 bytes, read back with a matching SHA-256, head, list, remove, gone. The account is empty afterwards; the check cleans up after itself.
+- `npm run test:backend`: 44 tests still passing (the driver changes are covered by the fake-client tests).
+
+**Decisions**
+- Object storage stays MEGA for now, with the `s3` driver as the path if MEGA's approval or its limits become a problem.
+
+**Blockers / open**
+- MEGA's developer approval (Terms clause 23): drafted, waiting on the owner before it is sent.
+- `RETAIN_AUDIO` stays off until the retention and consent decision lands.
+
+---
+
 ## 2026-12-15 - Interview audio on free cloud storage (MEGA)
 
 **What changed**

@@ -17,4 +17,5 @@ const info = await storage.getAccountInfo().catch(() => null)
 if (info) console.error(`account: ${storage.email}  used ${Math.round((info.spaceUsed / info.spaceTotal) * 100)}% of ${Math.round(info.spaceTotal / 1e9)} GB`)
 console.error('\nMEGA_SESSION (keep it secret, do not commit it):\n')
 console.log(JSON.stringify(storage.toJSON()))
-await storage.close()
+// No storage.close() here: closing logs the session out, which invalidates the string just printed.
+process.exit(0)
