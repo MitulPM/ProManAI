@@ -8,14 +8,15 @@
 //   20 minutes total, closing line appended, end reason recorded
 //   five follow-ups per session, two skips, answers capped, session content capped
 //   every question passes the output guard before it is served
-import { randomUUID } from 'node:crypto'
+import { randomUUID, createHash } from 'node:crypto'
 import { fail, ok, created } from './http.js'
+import { objectKey, extensionFor } from './storage/index.js'
 import { fillTemplate, selectQuestion, difficultiesFor, nearestDifficulty } from './questions/index.js'
 
 const TURN_PAD = 600 // bytes of overhead per stored turn, so the size cap counts structure too
 
 export function makeSessions(ctx) {
-  const { store, cfg, ai, guard, lib } = ctx
+  const { store, cfg, ai, guard, lib, storage } = ctx
   const now = () => ctx.now()
   const iso = (ms) => new Date(ms).toISOString()
   const newId = (p) => `${p}-${randomUUID()}`
@@ -326,13 +327,28 @@ export function makeSessions(ctx) {
     // The audio segment is recorded as metadata only unless RETAIN_AUDIO is on: retention is an open decision.
     const audio = body.audio || (body.audio_end_timestamp_ms != null ? { started_at_ms: body.audio_start_timestamp_ms, ended_at_ms: body.audio_end_timestamp_ms, bytes: body.audio_bytes, mime: body.mime } : null)
     if (audio) {
-      await store.addAudioSegment({
+      const segment = {
         id: newId('a'), session_id: session.id, turn_no: body.turn_id ?? null, question_id: body.question_id ?? null,
         started_at_ms: Number(audio.started_at_ms ?? 0) || 0, ended_at_ms: Number(audio.ended_at_ms ?? 0) || 0,
         bytes: Number(audio.bytes ?? 0) || 0, mime: audio.mime || null,
         retained: !!cfg.retainAudio, delete_after: iso(now() + cfg.evaluationRetentionDays * 86_400_000),
         created_at: iso(now()),
-      })
+      }
+      // With retention on, the bytes go to the configured object store and the record keeps the key
+      // and a hash. A storage failure is recorded on the segment; it never fails the turn.
+      if (cfg.retainAudio && body.audio_base64) {
+        try {
+          const buf = Buffer.from(String(body.audio_base64), 'base64')
+          const mime = segment.mime || body.mime || 'audio/webm'
+          const key = objectKey('', 'sessions', session.id, 'audio', `${segment.id}.${extensionFor(mime)}`)
+          const stored = await storage.put(key, buf, { contentType: mime })
+          segment.storage = { driver: stored.driver, key, bytes: stored.bytes, sha256: createHash('sha256').update(buf).digest('hex'), stored_at: iso(now()) }
+          segment.bytes = stored.bytes
+        } catch (e) {
+          segment.storage = { driver: storage.kind, error: e.message, stored_at: iso(now()) }
+        }
+      }
+      await store.addAudioSegment(segment)
     }
     const out = await answer({ user, id, body })
     if (out.error) return out
@@ -405,6 +421,46 @@ export function makeSessions(ctx) {
     return { deleted: true, session_id: session.id }
   }
 
+  // Audio segments for a session: metadata always, bytes only when they were retained.
+  async function audio({ user, id }) {
+    const session = await load(user, id)
+    if (!session) return { error: fail(404, 'not_found', 'Interview not found.') }
+    const segments = await store.listAudioSegments(id)
+    return {
+      session_id: id,
+      retain_audio: !!cfg.retainAudio,
+      storage: storage.describe(),
+      segments: segments.map((s) => ({
+        id: s.id,
+        turn_no: s.turn_no,
+        question_id: s.question_id,
+        started_at_ms: s.started_at_ms,
+        ended_at_ms: s.ended_at_ms,
+        bytes: s.bytes,
+        mime: s.mime,
+        retained: !!s.retained,
+        stored: !!s.storage?.key,
+        storage_driver: s.storage?.driver || null,
+        delete_after: s.delete_after,
+      })),
+    }
+  }
+
+  // The bytes of one retained segment, base64, so the app can play back an answer without a public link.
+  async function audioSegment({ user, id, segmentId }) {
+    const session = await load(user, id)
+    if (!session) return { error: fail(404, 'not_found', 'Interview not found.') }
+    const segment = (await store.listAudioSegments(id)).find((s) => s.id === segmentId)
+    if (!segment) return { error: fail(404, 'not_found', 'Audio segment not found.') }
+    if (!segment.storage?.key) return { error: fail(404, 'not_retained', 'That segment was not retained: raw audio is off unless RETAIN_AUDIO is on.') }
+    try {
+      const object = await storage.get(segment.storage.key)
+      return { segment_id: segment.id, mime: segment.mime || object.contentType, bytes: object.body.length, audio_base64: object.body.toString('base64') }
+    } catch (e) {
+      return { error: fail(502, 'storage_failed', `Could not read the stored audio: ${e.message}`) }
+    }
+  }
+
   async function transcribe({ user, id, body = {} }) {
     const session = await load(user, id)
     if (!session) return { error: fail(404, 'not_found', 'Interview not found.') }
@@ -428,5 +484,5 @@ export function makeSessions(ctx) {
     }
   }
 
-  return { start, get, list, heartbeat, resume, answer, turnEnd, next, skip, draft, end, remove, transcribe, speak, publicSession, charge, finish, load }
+  return { start, get, list, heartbeat, resume, answer, turnEnd, next, skip, draft, end, remove, transcribe, speak, audio, audioSegment, publicSession, charge, finish, load }
 }

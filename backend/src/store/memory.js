@@ -90,6 +90,7 @@ export function makeMemoryStore(config = {}) {
 
     async addAudioSegment(a) { db.audio.set(a.id, clone(a)); save() },
     async listAudioSegments(sessionId) { return [...db.audio.values()].filter((a) => a.session_id === sessionId).map(clone) },
+    async listExpiredAudio(nowMs) { return [...db.audio.values()].filter((a) => Date.parse(a.delete_after) <= nowMs).map(clone) },
 
     // Test helper: wipe everything.
     async reset() { db = empty(); save() },

@@ -35,6 +35,8 @@ Set these on the Vercel project, for the branch you want to build:
 | `DATABASE_URL` | the Neon string | Where the data goes |
 | `QUESTIONS_SOURCE` | `auto` (default) | Leave it: the sheet is read, the repo files are the fallback |
 | `EVALUATOR_PROVIDER` and its key | only when a key exists | Otherwise the stub evaluator scores the interview |
+| `RETAIN_AUDIO` | leave it unset | Raw voice retention is still an open decision. Setting it to `true` needs a storage driver below |
+| `STORAGE_DRIVER` and its settings | leave it unset | Only used with `RETAIN_AUDIO=true`. `mega` with `MEGA_SESSION`, `s3` with endpoint, bucket and keys, or `local`, which a serverless host cannot keep |
 
 Then deploy the branch. Do not promote it to production until the team has run one interview through it.
 

@@ -3,6 +3,7 @@
 // store, the clock or any model.
 import { readConfig } from './config.js'
 import { makeStore } from './store/index.js'
+import { makeStorage } from './storage/index.js'
 import { makeAI } from './ai/index.js'
 import { makeIdentity } from './identity.js'
 import { makeGuard, SECRET_PROMPTS } from './guard.js'
@@ -17,10 +18,11 @@ export async function createApp(opts = {}) {
   const cfg = { ...readConfig(opts.env), ...(opts.config || {}) }
   const now = opts.now || (() => Date.now())
   const store = opts.store || (await makeStore(cfg))
+  const storage = opts.storage || (await makeStorage(cfg))
   const ai = opts.ai || makeAI(cfg)
   const lib = opts.lib || (await loadLibrary(cfg, { dir: opts.questionsDir, fetchImpl: opts.fetchImpl, logger: opts.logger }))
   const guard = makeGuard(SECRET_PROMPTS)
-  const ctx = { store, cfg, ai, guard, lib, now }
+  const ctx = { store, cfg, ai, guard, lib, now, storage }
   const sessions = makeSessions(ctx)
   const evaluations = makeEvaluations(ctx)
   const plans = makePlans(ctx)
@@ -43,6 +45,7 @@ export async function createApp(opts = {}) {
       version: cfg.version,
       env: cfg.env,
       store: store.kind,
+      storage: storage.describe(),
       models: ai.describe(),
       rules: {
         interview_minutes: cfg.interviewMinutes,
@@ -105,6 +108,8 @@ export async function createApp(opts = {}) {
     // Audio and voice.
     { method: 'POST', path: '/api/v1/sessions/:id/transcribe', auth: true, limit: 'engine', handler: ({ user, params, body }) => sessions.transcribe({ user, id: params.id, body }) },
     { method: 'POST', path: '/api/v1/sessions/:id/speech', auth: true, limit: 'engine', handler: ({ user, params, body }) => sessions.speak({ user, id: params.id, body }) },
+    { method: 'GET', path: '/api/v1/sessions/:id/audio', auth: true, handler: ({ user, params }) => sessions.audio({ user, id: params.id }) },
+    { method: 'GET', path: '/api/v1/sessions/:id/audio/:segment_id', auth: true, handler: ({ user, params }) => sessions.audioSegment({ user, id: params.id, segmentId: params.segment_id }) },
 
     // Evaluation, report, plan, progress.
     { method: 'POST', path: '/api/v1/sessions/:id/evaluation', auth: true, limit: 'evaluation', handler: ({ user, params }) => evaluations.start({ user, sessionId: params.id }) },

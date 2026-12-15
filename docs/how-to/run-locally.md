@@ -5,7 +5,7 @@ Node 20 or newer. Nothing else is required: no database, no API keys.
 ```
 npm install            # once, for the repo's dependencies
 npm run api:backend    # http://localhost:8788/api/v1
-npm run test:backend   # 31 tests, no network, no keys
+npm run test:backend   # 44 tests, no network, no keys
 ```
 
 `npm run api:backend` starts the backend on its own. `npm run dev:backend` starts it next to the Vite dev

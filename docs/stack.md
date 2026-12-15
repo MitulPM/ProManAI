@@ -22,11 +22,16 @@ provider's own documentation on 2026-12-14. Anything that could not be checked s
                                                model providers
                                                ASR / small LLM / TTS / evaluator
                                                (stub by default, no key needed)
+                                                     |
+                                                     v
+                                               object storage
+                                               interview audio: MEGA free plan
+                                               (only when RETAIN_AUDIO=true)
 ```
 
 The backend has no framework and no runtime dependency by default. It is `node:http` on the server,
-one function on the host, and the same router in tests. `pg` is the only dependency it can use, and it
-is loaded only when `STORE=postgres`.
+one function on the host, and the same router in tests. Two dependencies are optional and loaded only when used:
+`pg` for `STORE=postgres`, and `megajs` for `STORAGE_DRIVER=mega`.
 
 ## Application stack
 
@@ -46,7 +51,9 @@ is loaded only when `STORE=postgres`.
 | npm | 10.9.9 | Install and scripts | Build time |
 | `node:http`, `node:crypto` | Built into Node 22 | The server, ids, token hashing | Server |
 | pg (node-postgres) | 8.23.1 | Postgres client, loaded only for `STORE=postgres` | Server |
+| megajs | 1.3.10 | MEGA client, loaded only for `STORAGE_DRIVER=mega` | Server |
 | Postgres | Version chosen by Neon; not provisioned in this build | Stores users, sessions, turns, evaluations, plans | Neon |
+| MEGA | Free plan: 20 GB | Interview audio, only when `RETAIN_AUDIO=true` | MEGA |
 | Web Speech API | Built into the browser, version follows the browser | Prototype voice: speech synthesis and speech to text | Browser |
 | localStorage | Built into the browser | Bearer token, answer drafts | Browser |
 
@@ -76,7 +83,8 @@ still the account's business: if a key does not have access to one, set the vari
 |---|---|---|---|
 | Vercel | Hosting the SPA and running the backend as a serverless function | `vercel.json`, `api/[...path].js`; `/api/` is kept out of the SPA rewrite and the function gets 60 seconds | Configured and exercised against a simulated function event. Not deployed from this build |
 | Neon | Postgres database | `DATABASE_URL`, `STORE=postgres`, `npm run db:migrate` | Driver and schema written and tested against a fake client. No database provisioned |
-| GitHub | Code, branches, review | `github.com/saadurya/PromanaiPrototype`, branch `backend-service` | Committed locally, not pushed |
+| GitHub | Code, branches, review | `github.com/saadurya/PromanaiPrototype`, branch `backend-service` | Pushed to `backend-service`; `main` untouched, no pull request |
+| MEGA | Free object storage for interview audio | `STORAGE_DRIVER=mega`, `MEGA_SESSION` or `MEGA_EMAIL`/`MEGA_PASSWORD`, `MEGA_FOLDER` | Driver written and tested against a fake client. No account connected |
 | Google Sheets | The question bank of record | `PM_Interview_Question_Bank_2026` | Read by people, not by the service (see below) |
 | Google Drive | Team docs, call recordings, the docs pack | The shared team folder | Used by people |
 | Jira | Work tracking | `mitulkumarpm.atlassian.net`, project SCRUM, board 1 | Used by the team |
@@ -94,7 +102,8 @@ between invocations. There is no other host.
 | Identity | Postgres `users` and `tokens` tables. The bearer token is stored only as a SHA-256 hash | Kept until the account is deleted |
 | Interview sessions and turns | Postgres `sessions` and `turns`, the full record in `data jsonb` | Kept until the candidate deletes the interview |
 | Evaluations and reports | Postgres `evaluations`, `data jsonb`, with a `delete_after` date | Deleted 30 days after creation, purged on read and by `npm run db:purge` |
-| Audio | Postgres `audio_segments`, metadata only: turn, start and end milliseconds, byte count, MIME type. The audio itself is not stored | `delete_after` 30 days. `RETAIN_AUDIO=true` would store bytes, and is off |
+| Audio metadata | Postgres `audio_segments`: turn, start and end milliseconds, byte count, MIME type, and the storage key when bytes were kept | `delete_after` 30 days, purged on read and by `npm run db:purge` |
+| Audio bytes | Object storage, one file per segment: MEGA with `STORAGE_DRIVER=mega` (20 GB free), a local directory, or any S3-compatible bucket. Written only when `RETAIN_AUDIO=true`, which is off | Deleted with its record at `delete_after`. Read back only through the API, for the owner: no public link is created |
 | Learning plans and progress | Postgres `plans`, `data jsonb` | Kept until deleted |
 | Token and answer drafts in the browser | `localStorage` on the candidate's device | Cleared on sign-out or by the browser |
 | Supabase | Nothing. No table, no project, no key | Not used at all |
@@ -121,7 +130,7 @@ The full mapping is in [architecture/question-libraries.md](architecture/questio
 | Not in this build | Why |
 |---|---|
 | Sign-in and accounts | The login decision is still open. This build follows its own recommendation, option 3: public now, accounts later. The identity seam exists so accounts can be added without rewriting the engine |
-| Raw voice retention | Voice retention, consent and deletion are open (brief 13.6). Storing candidate audio before that is settled would be the wrong default, so only timing metadata is kept |
+| Raw voice retention | Voice retention, consent and deletion are open (brief 13.6). Storing candidate audio before that is settled would be the wrong default, so only timing metadata is kept. The object store exists for when that decision lands; `RETAIN_AUDIO` turns it on |
 | Supabase | The team set it aside over an unresolved safety concern. Storage is Neon Postgres, and the decision record says so |
 | Real model calls | No keys in this environment. Four stubs keep the service end to end and make the swap a one-line change |
 | A copy of the question bank in the repo | The sheet is read directly, so there is one place to edit and nothing to re-import |
@@ -138,4 +147,4 @@ The full mapping is in [architecture/question-libraries.md](architecture/questio
 - Model ids: the providers' own documentation, read 2026-12-14.
 - Postgres version: not checked. No database was provisioned, and Neon chooses it.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-15 against branch `backend-service`. Owner: Saadurya._

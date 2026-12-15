@@ -4,6 +4,39 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 
 ---
 
+## 2026-12-15 - Interview audio on free cloud storage (MEGA)
+
+**What changed**
+- Object storage is now a layer of its own, behind one interface (`put`, `get`, `head`, `remove`, `list`, `describe`) with four drivers selected by `STORAGE_DRIVER`: `memory` (default, this process only), `local` (a directory on one server), `mega` (a free MEGA account, 20 GB) and `s3` (any S3-compatible bucket: Cloudflare R2, Backblaze B2, Supabase, MinIO, S3).
+- The MEGA driver uses `megajs` 1.3.10, imported only when that driver is selected, so the default build still installs nothing it does not use. It authenticates with `MEGA_SESSION` (a session string from the new `npm run storage:session`) or with `MEGA_EMAIL` and `MEGA_PASSWORD` for a local run, and writes flat files into `MEGA_FOLDER` (default `ProManAI`).
+- The S3 driver signs its own requests (SigV4, `src/storage/sigv4.js`), including presigned URLs, so it adds no dependency either.
+- Audio is wired through: with `RETAIN_AUDIO=true`, `TURN_END` writes the segment's bytes to the configured store and the `audio_segments` record keeps the key, the byte count and a SHA-256. A storage failure is recorded on the segment and never fails the turn.
+- Two new endpoints: `GET /api/v1/sessions/:id/audio` lists the segments and the driver in use, and `GET /api/v1/sessions/:id/audio/:segment_id` returns one segment as base64 to the owner. No public link is created on the provider.
+- `GET /api/v1/health` now reports `storage` beside `store`.
+- `npm run db:purge` deletes expired objects before their records, so retention covers the bytes too.
+- Docs: new decision record 0011 (why MEGA, why not TeraBox, what each offers a server), plus updates to stack, REST reference, environment reference, handover, deploy how-to, backend README and the storage-options appendix.
+
+**Why MEGA and not TeraBox**
+- Both have a real API. TeraBox's Open Platform needs a `client_id`, `client_secret` and `private_secret` that only TeraBox can approve, its `access_token` lasts 2 days with a 30-day refresh token, and its sharded upload requires each shard to be larger than 4 MB, which an answer-sized segment is not.
+- MEGA works from an ordinary account: 20 GB free, uploads use storage quota rather than transfer quota, and `megajs` is a maintained Node client. MEGA's Terms require registering the application at its developer page and getting it approved before it is published (clause 23), which is recorded in 0011 as the thing to settle before this is a product feature rather than a prototype.
+
+**Tested**
+- `npm run test:backend`: 44 tests passing (31 existing, 13 new in `backend/test/storage.test.js`).
+- SigV4: four header-signature vectors and one presigned-URL vector, with expected values produced independently with botocore's `S3SigV4Auth` and `S3SigV4QueryAuth` for the same requests and timestamp.
+- Drivers: memory and local round-trips (local also refuses a key that escapes its directory), the S3 driver against a fake bucket that checks every call is signed and round-trips put/get/head/list/delete, and the MEGA driver against a fake client that checks the flat file naming and the round-trip.
+- App: retention on stores the bytes and reads them back through the API, retention off writes nothing and answers `404 not_retained`, another identity cannot list a session's segments, and the purge path removes the object before the record.
+- Not run against a live MEGA account or a live bucket: this environment has credentials for neither. The first live run is the first thing to try.
+
+**Decisions**
+- Object storage: MEGA on the free plan, behind a driver interface, with the S3-compatible driver kept as the fallback that needs no provider approval. Recorded as 0011.
+- Raw voice retention stays off by default: the consent and deletion decision is still open, and the storage layer only matters once that decision lands.
+
+**Blockers / open**
+- A MEGA account (or an approved TeraBox application) is an account action nobody has taken yet.
+- MEGA's developer registration and application approval (clause 23) before this is used by real candidates.
+
+---
+
 ## 2026-12-14 (later) - Question bank from the sheet, one host, and the docs pack
 
 **What changed**

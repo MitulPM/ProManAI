@@ -41,6 +41,7 @@ DOCS = [
     ("decisions/0008-storage-neon-postgres.md", "0008 Storage on Neon Postgres"),
     ("decisions/0009-question-bank-source.md", "0009 The question bank source"),
     ("decisions/0010-no-sign-in.md", "0010 No sign-in in this build"),
+    ("decisions/0011-object-storage-free-cloud.md", "0011 Interview audio on free cloud storage"),
     ("roadmap.md", "Roadmap"),
     ("product/personas-jtbd.md", "Appendix: personas and jobs to be done"),
     ("product/dropped-ideas.md", "Appendix: dropped ideas"),

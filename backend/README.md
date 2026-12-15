@@ -69,6 +69,33 @@ been run against a live Neon database, because that needs an account.
 Evaluation data carries `delete_after` (30 days by default) and is purged on every evaluation read;
 `npm run db:purge` does it from a cron as well.
 
+### Object storage (interview audio)
+
+The database holds records; this holds files. One file per audio segment, and only when
+`RETAIN_AUDIO=true`, because raw voice retention is still an open decision.
+
+| `STORAGE_DRIVER` | What it is | Use it for |
+|---|---|---|
+| `memory` (default) | Objects in the process | Development and tests |
+| `local` | A directory (`STORAGE_LOCAL_DIR`, default `.data/objects`) | One long-running server |
+| `mega` | A free MEGA account, 20 GB | The cloud option: `MEGA_SESSION`, or `MEGA_EMAIL` + `MEGA_PASSWORD`, and `MEGA_FOLDER` |
+| `s3` | Any S3-compatible bucket: Cloudflare R2, Backblaze B2, Supabase, MinIO, S3 | The fallback: `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` |
+
+```
+# a session string for MEGA_SESSION, so a serverless host does not log in with a password
+MEGA_EMAIL=you@example.com MEGA_PASSWORD=... npm run storage:session
+
+STORAGE_DRIVER=mega MEGA_SESSION='{"..."}' RETAIN_AUDIO=true npm run api:backend
+```
+
+The signature for the `s3` driver is computed in `src/storage/sigv4.js` with no dependency, and its
+expected values in the tests were produced independently with botocore. The `mega` driver uses
+`megajs`, imported only when that driver is selected. Both are covered by tests against fakes; neither
+has been run against a live account or bucket, because this environment has no credentials for one.
+
+Audio is read back through `GET /api/v1/sessions/:id/audio/:segment_id`, for the owner only. No public
+link is ever created on the provider. `npm run db:purge` deletes expired objects before their records.
+
 ## Deploy
 
 Vercel hosts the site and the backend. `api/[...path].js` serves every `/api/*` route through the same

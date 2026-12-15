@@ -37,6 +37,27 @@ export function readConfig(env = process.env) {
     databaseUrl: str(env.DATABASE_URL, ''),
     dataFile: str(env.DATA_FILE, ''),
 
+    // Object storage for binary artefacts (retained interview audio). Independent of the database:
+    // the store keeps the record, this keeps the bytes.
+    //   memory = this process only (default)   local = a directory on one server
+    //   mega   = a free MEGA account, 20 GB    s3    = any S3-compatible bucket (R2, B2, Supabase, MinIO)
+    storage: {
+      driver: str(env.STORAGE_DRIVER, 'memory'),
+      prefix: str(env.STORAGE_PREFIX, 'promanai'),
+      localDir: str(env.STORAGE_LOCAL_DIR, ''),
+      endpoint: str(env.STORAGE_ENDPOINT, ''),
+      bucket: str(env.STORAGE_BUCKET, ''),
+      region: str(env.STORAGE_REGION, 'auto'),
+      accessKeyId: str(env.STORAGE_ACCESS_KEY_ID, ''),
+      secretAccessKey: str(env.STORAGE_SECRET_ACCESS_KEY, ''),
+      sessionToken: str(env.STORAGE_SESSION_TOKEN, ''),
+      pathStyle: env.STORAGE_PATH_STYLE !== 'false',
+      megaEmail: str(env.MEGA_EMAIL, ''),
+      megaPassword: str(env.MEGA_PASSWORD, ''),
+      megaSession: str(env.MEGA_SESSION, ''),
+      megaFolder: str(env.MEGA_FOLDER, 'ProManAI'),
+    },
+
     // Models. Each provider is independent; "stub" works with no key.
     asr: { provider: str(env.ASR_PROVIDER, 'stub'), apiKey: str(env.ASR_API_KEY, ''), baseUrl: str(env.ASR_BASE_URL, ''), model: str(env.ASR_MODEL, 'qwen3-asr-flash') },
     llm: { provider: str(env.LLM_PROVIDER, 'stub'), apiKey: str(env.LLM_API_KEY, ''), baseUrl: str(env.LLM_BASE_URL, 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'), model: str(env.LLM_MODEL, 'qwen-flash') },

@@ -38,6 +38,25 @@ Every variable has a working default. The service runs with none of them set.
 | `DATABASE_URL` | none | Neon or any Postgres connection string |
 | `DATA_FILE` | none | With the memory store, writes a JSON snapshot so data survives a restart |
 
+## Object storage
+
+Used only for interview audio, and only when `RETAIN_AUDIO=true`. The record of a segment is in the
+database either way.
+
+| Variable | Default | What it changes |
+|---|---|---|
+| `STORAGE_DRIVER` | `memory` | `memory` (this process only), `local` (a directory), `mega` (a free MEGA account), `s3` (any S3-compatible bucket) |
+| `STORAGE_PREFIX` | `promanai` | Key prefix inside an `s3` bucket |
+| `STORAGE_LOCAL_DIR` | `.data/objects` | Directory for `STORAGE_DRIVER=local` |
+| `MEGA_SESSION` | none | A MEGA session string from `npm run storage:session`. The right choice on Vercel: no password login on a cold start |
+| `MEGA_EMAIL`, `MEGA_PASSWORD` | none | The other way to sign in to MEGA, for a local run |
+| `MEGA_FOLDER` | `ProManAI` | The folder inside the MEGA account |
+| `STORAGE_ENDPOINT` | none | S3-compatible endpoint, for example `https://<account>.r2.cloudflarestorage.com` |
+| `STORAGE_BUCKET` | none | Bucket name |
+| `STORAGE_REGION` | `auto` | `auto` for Cloudflare R2; a real region for AWS |
+| `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | none | S3 credentials |
+| `STORAGE_SESSION_TOKEN` | none | Only for temporary S3 credentials |
+
 ## Models
 
 Each slot has four variables: `PROVIDER`, `API_KEY`, `BASE_URL`, `MODEL`. The provider is `stub` unless

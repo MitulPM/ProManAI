@@ -31,7 +31,7 @@ treated as a guest with somebody else's data: each token only ever sees its own 
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/v1` | Service name, version, API path |
-| GET | `/api/v1/health` | `store`, the four model providers and whether each is real or a stub, the rules in force, `question_source` (which bank is being served, how many, and why), server time |
+| GET | `/api/v1/health` | `store`, `storage` (which object store driver, and where), the four model providers and whether each is real or a stub, the rules in force, `question_source` (which bank is being served, how many, and why), server time |
 
 Read `/health` first when something looks wrong: it says which store and which models are live.
 
@@ -120,7 +120,17 @@ POST /api/v1/sessions/:id/turns/end
 Same response shape as `answers`, plus `turn_end`. The turn keeps `silence_duration_ms`,
 `ended_at_ms` and `started_at_ms` so a report can line the transcript up with the audio.
 Audio segments are stored as metadata only: raw voice retention is still an open decision
-(brief 13.6), so the bytes are not kept unless `RETAIN_AUDIO=true`.
+(brief 13.6), so the bytes are not kept unless `RETAIN_AUDIO=true`. With retention on, the bytes go to
+the configured object store (`STORAGE_DRIVER`: `memory`, `local`, `mega`, `s3`) and the record keeps the
+key and a SHA-256 of the file.
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/api/v1/sessions/:id/audio` | `retain_audio`, the storage driver in use, and one entry per segment: `id`, `turn_no`, `question_id`, start and end milliseconds, `bytes`, `mime`, `retained`, `stored`, `storage_driver`, `delete_after` |
+| GET | `/api/v1/sessions/:id/audio/:segment_id` | The bytes as `audio_base64` with its `mime`. `404 not_retained` when the segment was metadata only, `502 storage_failed` when the object store cannot be read |
+
+Audio is served through the API, for the owner only, so no public link to the object store is ever
+created.
 
 ### The rest of the session
 

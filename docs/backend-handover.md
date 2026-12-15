@@ -55,7 +55,8 @@ Every value is an environment variable: [reference/environment.md](reference/env
 | Identity | `users`, `tokens` | The token is stored only as a SHA-256 hash |
 | Session | `sessions` | Level, industry, focus area, difficulty requested and used, status, end reason, clock, quotas |
 | Turns | `turns` | One row per interviewer or candidate turn, with the question id, the text, the timing and the silence duration |
-| Audio segments | `audio_segments` | Timing, byte count and MIME type only. The audio itself is not stored |
+| Audio segments | `audio_segments` | Timing, byte count, MIME type, and the storage key when the bytes were kept |
+| Audio bytes | Object storage behind `STORAGE_DRIVER`: MEGA (20 GB free), a local directory, or any S3-compatible bucket. Off unless `RETAIN_AUDIO=true` | Read back only through the API, for the owner. Deleted with the record at `delete_after` |
 | Evaluation | `evaluations` | Status, attempts, the guarded report, the model, the rubric version, and a delete date |
 | Plans | `plans` | Weeks, items, and which items are done |
 
@@ -86,7 +87,7 @@ GET    /api/v1/progress                        dashboard
 ```
 npm install
 npm run api:backend     # http://localhost:8788/api/v1
-npm run test:backend    # 31 tests, no network, no keys
+npm run test:backend    # 44 tests, no network, no keys
 ```
 
 It runs with no database and no keys. `GET /api/v1/health` says which store is in use, which question

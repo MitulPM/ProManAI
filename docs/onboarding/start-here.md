@@ -24,7 +24,7 @@ Then, depending on why you are here:
   to GitHub and not deployed.
 - It serves **769 questions from the team's Google Sheet**, folded into five focus areas. If the sheet
   is unreachable it serves 30 questions kept in the repo instead, and says so on `/api/v1/health`.
-- **31 tests pass** (22 API tests, 9 question-bank tests). They need no network and no keys.
+- **44 tests pass** (22 API tests, 9 question-bank tests, 13 storage tests). They need no network and no keys.
 - **Everything model-shaped is stubbed by default**: speech to text, the per-turn decision, the voice,
   and the evaluator. Each has a real adapter behind one environment variable. A stub says it is a stub
   in its own response, and `/api/v1/health` lists which are live.

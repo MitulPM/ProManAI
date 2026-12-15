@@ -9,7 +9,7 @@ What is done, what is next, and what is undecided. For how work moves through th
   interview setup with industry inside it, the labelled sample interview, the feedback report, daily
   practice, peer mocks, experiences, the dated roadmap and the PM AI tools directory.
 - **The backend service**, on branch `backend-service`: sessions, turns, TURN_END, question serving from
-  the Google Sheet, evaluation behind the output guard, report, plan and progress, with 31 tests.
+  the Google Sheet, evaluation behind the output guard, report, plan and progress, with 44 tests. Interview audio sits behind a storage driver: MEGA on its free plan, or any S3-compatible bucket.
 - **The question bank**, 769 prompts across 15 competencies, folded into the five focus areas the report
   scores.
 - **The decisions that make it deployable**: Vercel for hosting, Neon for storage, the sheet as the

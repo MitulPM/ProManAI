@@ -73,6 +73,7 @@ export function makePostgresStore(config, { query } = {}) {
 
     async addAudioSegment(a) { await q('INSERT INTO audio_segments (id, session_id, delete_after, data) VALUES ($1,$2,$3,$4)', [a.id, a.session_id, a.delete_after, JSON.stringify(a)]) },
     async listAudioSegments(sessionId) { const r = await q('SELECT data FROM audio_segments WHERE session_id=$1 ORDER BY id ASC', [sessionId]); return r.rows.map((x) => x.data) },
+    async listExpiredAudio(nowMs) { const r = await q('SELECT data FROM audio_segments WHERE delete_after <= $1', [new Date(nowMs).toISOString()]); return r.rows.map((x) => x.data) },
 
     async reset() { await q('TRUNCATE users, tokens, sessions, turns, evaluations, plans, audio_segments CASCADE') },
   }

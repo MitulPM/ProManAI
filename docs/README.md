@@ -74,4 +74,4 @@ other two are out of scope for it: [product/scope.md](product/scope.md).
   `backend-service`. Anything that could not be checked is marked `(unverified)`.
 - No user data and no secrets live in the repo. `.env` is ignored; `.env.example` holds names only.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-15 against branch `backend-service`. Owner: Saadurya._
