@@ -4,6 +4,22 @@ What was actually changed, tested and decided, per working session. Jira tracks 
 
 ---
 
+## 2026-12-15 (later, 2) - Handover pack checked against what the front end actually needs
+
+**What changed**
+- The handover page now says what is proven and what is not, in one table: the engine's rules by the test suite, the question bank live from the sheet, the REST surface through the router and the Vercel handler, MEGA storage live, and the Postgres store, the S3 driver, the model providers and the deployment as not yet run for real.
+- The front end guide gained the audio playback section: the two endpoints, why `retain_audio` and `stored` decide whether a play control should exist at all, and that there is no public link to build.
+- "What is not built" no longer claims audio storage is missing: it exists and is tested, and is off until consent and retention are decided.
+- The open-decisions table now says the bytes go to MEGA when `RETAIN_AUDIO=true`, rather than "never bytes".
+
+**Tested**
+- `npm run test:backend`: 44 tests passing. `npm run storage:check` against the live MEGA account: put, read back with a matching SHA-256, head, list, remove, gone.
+
+**Blockers / open**
+- MEGA's developer approval is drafted and deliberately not sent; the owner's call.
+
+---
+
 ## 2026-12-15 (later) - MEGA account live, storage path proven end to end
 
 **What changed**

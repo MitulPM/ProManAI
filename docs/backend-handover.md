@@ -96,6 +96,19 @@ source is being served, and which of the four model providers are real.
 Deployment is one page: [how-to/deploy.md](how-to/deploy.md). Vercel plus Neon, two environment
 variables, one migration.
 
+### What is proven, and what is not
+
+| Claim | State |
+|---|---|
+| The engine's rules | Proven: 44 tests, no network, no keys |
+| The question bank from the sheet | Proven live on 2026-12-14: 769 questions, 15 competencies mapped, 854 ms |
+| The REST surface | Proven through the router and through the Vercel function handler, not against a deployed URL |
+| Postgres store | Written and tested against a fake client. Not run against a live Neon database, because there is no project |
+| Object storage on MEGA | Proven live on 2026-12-15: `npm run storage:check` put an object, read it back with a matching SHA-256, listed it and deleted it in the real account |
+| S3-compatible storage | Written and tested against a fake bucket. Not run against a live bucket |
+| Model providers | Stubs only. No key has been used |
+| Deployment | Not deployed. Nothing has been promoted |
+
 ## 7. What is stubbed, and how to swap it
 
 Every model slot has one interface and two implementations. The stub is the default, and it says so in
@@ -122,14 +135,15 @@ four that matter most:
 |---|---|---|
 | The rubric: criteria, scale, weights | Five competencies, 1-5 in half steps, equal weights, overall is the mean | Team |
 | Evaluator model, and who pays | Stub; `claude-sonnet-5-5` when a key exists | Team |
-| Raw voice retention and consent | Metadata only, never bytes | Team |
+| Raw voice retention and consent | Metadata only. With `RETAIN_AUDIO=true` the bytes go to MEGA, and that decision is still open | Team |
 | Silence thresholds | Not in the backend; the client decides when a turn ended | Lead and Ajit |
 
 ## 9. What is not built
 
 - Accounts, sign-in, and anything that needs two people, like peer mocks.
 - The Experiences and Learn pillars.
-- Storing candidate audio.
+- Storing candidate audio for real candidates: the storage path exists and is tested, but it is off by
+  default until the consent and retention decision lands, and MEGA's developer approval is not yet sent.
 - Terms of Service and a Privacy Policy.
 - A background queue for evaluation. It runs inside the request today, which is why the function needs a
   longer timeout when a real evaluator is in place.

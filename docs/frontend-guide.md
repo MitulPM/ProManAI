@@ -196,6 +196,20 @@ The target design is Silero VAD in the browser over ONNX Runtime Web, with a sho
 first turn so the candidate can start thinking, and a per-question-type silence threshold. Until that is
 in place, any silence detection works: what the server needs is one TURN_END per turn.
 
+### Playing an answer back
+
+Only build playback if the server says it has the bytes. Retention is off by default, so on a default
+deployment there is nothing to play.
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/api/v1/sessions/:id/audio` | `retain_audio`, the storage driver in use, and one entry per segment with `id`, `bytes`, `mime`, `stored`, `delete_after` |
+| GET | `/api/v1/sessions/:id/audio/:segment_id` | `{ audio_base64, mime }`, or `404 not_retained` when that segment was metadata only |
+
+Read `retain_audio` first. When it is false, or a segment has `stored: false`, show no play control
+rather than a broken one. When it is true, decode `audio_base64` and play it from a blob URL; do not
+build a link to the object store, because there is no public link to build.
+
 Two details worth building early, because they change how the interview feels:
 
 - **A manual "I'm done" control.** It ends the turn immediately and is the escape hatch when detection
@@ -233,6 +247,7 @@ hit:
 - Do not send an answer for a question that is not `current_question_id`.
 - Do not render a report that failed the guard. There is nothing to render.
 - Do not show a stub report as if it were a model's. `report.model` says which produced it.
+- Do not assume answer audio exists. Check `retain_audio` on `/sessions/:id/audio` and `stored` per segment.
 
 ## 11. Before you call it done
 
@@ -242,5 +257,6 @@ hit:
 - [ ] A failed evaluation shows a retry, and the retry works.
 - [ ] The timer shown matches `timer_remaining_ms` within a second.
 - [ ] Nothing in the UI claims a score the report did not return.
+- [ ] Playback appears only where the server says the audio was kept, and nothing else.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-15 against branch `backend-service`. Owner: Saadurya._
