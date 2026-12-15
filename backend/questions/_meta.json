@@ -1,0 +1,202 @@
+{
+  "note": "Editable product data for the backend. Question text lives in the .md files next to this file; this file holds the fixed lists the front end and the evaluator need.",
+  "levels": [
+    {
+      "id": "APM",
+      "label": "Associate Product Manager"
+    },
+    {
+      "id": "PM",
+      "label": "Product Manager"
+    }
+  ],
+  "difficulties": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "focus_areas": [
+    {
+      "id": "product-sense",
+      "label": "Product Sense",
+      "competencies": [
+        "User empathy",
+        "Problem framing",
+        "Solution creativity",
+        "Prioritization",
+        "Communication"
+      ]
+    },
+    {
+      "id": "execution",
+      "label": "Execution",
+      "competencies": [
+        "Goal setting",
+        "Trade-offs",
+        "Stakeholder management",
+        "Risk handling",
+        "Communication"
+      ]
+    },
+    {
+      "id": "metrics",
+      "label": "Metrics",
+      "competencies": [
+        "Metric selection",
+        "Diagnosis",
+        "Experiment design",
+        "Interpretation",
+        "Communication"
+      ]
+    },
+    {
+      "id": "strategy",
+      "label": "Strategy",
+      "competencies": [
+        "Market understanding",
+        "Positioning",
+        "Long-term thinking",
+        "Trade-offs",
+        "Communication"
+      ]
+    },
+    {
+      "id": "behavioral",
+      "label": "Behavioral",
+      "competencies": [
+        "Ownership",
+        "Collaboration",
+        "Conflict handling",
+        "Self-awareness",
+        "Communication"
+      ]
+    }
+  ],
+  "industries": [
+    {
+      "id": "fintech",
+      "name": "FinTech",
+      "company": "Northwind Pay",
+      "context": "a mobile payments app for small shop owners",
+      "user": "a shop owner who takes 40 payments a day",
+      "metric": "payment success rate",
+      "tension": "fraud checks against checkout speed"
+    },
+    {
+      "id": "ecommerce",
+      "name": "E-commerce",
+      "company": "Cartly",
+      "context": "a marketplace for home goods",
+      "user": "a first-time buyer comparing sellers",
+      "metric": "checkout conversion",
+      "tension": "seller choice against delivery reliability"
+    },
+    {
+      "id": "edtech",
+      "name": "EdTech",
+      "company": "Lumina Learn",
+      "context": "a test-prep app for college entrance exams",
+      "user": "a student studying 45 minutes a night",
+      "metric": "weekly active learners",
+      "tension": "engagement against learning outcomes"
+    },
+    {
+      "id": "healthtech",
+      "name": "HealthTech",
+      "company": "Pulse Clinic",
+      "context": "a telemedicine service for routine check-ups",
+      "user": "a patient booking a follow-up visit",
+      "metric": "completed consultations",
+      "tension": "access against clinical quality"
+    },
+    {
+      "id": "saas",
+      "name": "SaaS",
+      "company": "Tasklane",
+      "context": "a project-management tool for teams of 10 to 50",
+      "user": "a team lead onboarding a new team",
+      "metric": "week-4 team retention",
+      "tension": "power features against simplicity"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumer Tech",
+      "company": "Orbit Home",
+      "context": "a smart-home hub with a companion app",
+      "user": "a new owner setting up their first device",
+      "metric": "setup completion",
+      "tension": "hardware cost against software polish"
+    },
+    {
+      "id": "social",
+      "name": "Social Media",
+      "company": "Chirpwave",
+      "context": "a short-video app for hobbyists",
+      "user": "a creator posting twice a week",
+      "metric": "creator weekly posts",
+      "tension": "creator growth against viewer experience"
+    },
+    {
+      "id": "entertainment",
+      "name": "Entertainment",
+      "company": "Reelhouse",
+      "context": "a streaming service for regional cinema",
+      "user": "a household choosing what to watch on Friday night",
+      "metric": "minutes watched per subscriber",
+      "tension": "catalogue breadth against discovery"
+    },
+    {
+      "id": "travel",
+      "name": "Travel",
+      "company": "Wayfound",
+      "context": "a trip-planning and booking app",
+      "user": "a traveller planning a five-day trip with friends",
+      "metric": "bookings per planner",
+      "tension": "inspiration against booking intent"
+    },
+    {
+      "id": "communication",
+      "name": "Communication",
+      "company": "Hushline",
+      "context": "a team messaging app",
+      "user": "a manager catching up on 200 unread messages",
+      "metric": "daily active teams",
+      "tension": "notifications against focus"
+    }
+  ],
+  "difficulty_defaults": {
+    "APM": "easy",
+    "PM": "medium"
+  },
+  "closing_line": "Thank you, that is all the time we have. I will prepare your feedback report now.",
+  "wrap_up_question": "Is there anything you would like to add before we wrap up?",
+  "sheet": {
+    "note": "Where the question bank lives and how its columns map onto this backend. Edit the map here if the sheet adds a competency; nothing else needs changing.",
+    "spreadsheet_id": "1pkHkY94wBEkqZ4_hjf9IiRpvEi7HR-0roZXHcPZC_Zo",
+    "sheet_name": "QUESTION BANK",
+    "default_category": "product-sense",
+    "difficulty_map": {
+      "easy": "easy",
+      "easy-medium": "medium",
+      "medium": "medium",
+      "hard": "hard"
+    },
+    "competency_map": {
+      "Product Design / 0-to-1": "product-sense",
+      "Product Improvement & UX": "product-sense",
+      "AI Product Management & LLMs": "product-sense",
+      "Technical Architecture & APIs": "product-sense",
+      "Metrics & Success Measurement": "metrics",
+      "Root Cause Analysis (RCA)": "metrics",
+      "Experimentation & A/B Testing": "metrics",
+      "Product Strategy & GTM": "strategy",
+      "Growth, Retention & Monetization": "strategy",
+      "Estimation & Market Sizing": "strategy",
+      "Trust, Safety & Risk": "strategy",
+      "Execution, Launch & Delivery": "execution",
+      "Prioritization & Trade-offs": "execution",
+      "Behavioral, Leadership & Stakeholders": "behavioral",
+      "Product Judgment, Fit & Motivation": "behavioral"
+    }
+  }
+}
