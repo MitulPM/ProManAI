@@ -1,8 +1,9 @@
 # Architecture overview
 
-The whole system on one page: the moving parts, how they talk, and where each behaviour lives.
+The whole system on one page: the parts, how they talk, where each behaviour lives, and the picture the
+system was designed from.
 
-## Picture
+## The system as built
 
 ```
   Browser
@@ -27,6 +28,38 @@ The whole system on one page: the moving parts, how they talk, and where each be
     evaluations (30 day)         TTS       interviewer voice
     plans                        evaluator scoring after the call
 ```
+
+The deployed copy of this, and what `/api/v1/health` says about it, is in
+[../how-to/deploy.md](../how-to/deploy.md#the-deployment-that-exists).
+
+## The intended architecture, and what is built
+
+![The intended architecture, as drawn for the 1 December 2026 design call](intended-architecture.jpg)
+
+*Figure 1. The intended architecture, drawn by Saadurya for the 1 December 2026 design call. The drawing
+is reproduced as drawn. Apart from the words AI, EVALUATION and SPEECH TO TEXT, the boxes carry no
+labels, and the numbers beside them are the latency targets discussed on that call.*
+
+### What runs today, against that picture
+
+The drawing is the design the build aims at. It is not a description of what runs today. Read against
+the code on 2026-12-16:
+
+| In the drawing | Today |
+|---|---|
+| The black block with the 3 s label, read as the interview turn loop | **Built.** The session engine on the server: the clock, the question order, follow-ups, skips, endings, resume |
+| The green library in the red frame, read as the question bank and the guard | **Built.** 769 questions read from the team's Google Sheet, 30 in the repo as a fallback. The red frame is the output guard: every question and every report passes it |
+| The red box on the right, read as the report | **Built.** The scored report after the interview, then the dated plan and the progress view built from it |
+| Storage, not drawn | **Built.** Postgres for records. Object storage for interview audio behind one driver, off until the retention decision lands |
+| The blue AI box, read as the model that decides the next turn | **Stub.** Fixed rules until a model key is set: a short or vague answer with quota left means follow up |
+| SPEECH TO TEXT, the red box under the block | **Stub.** A synthetic transcript per focus area until a model key is set |
+| The interviewer's voice, not drawn | **Stub.** The text and an estimated duration; the browser speaks it until a TTS key is set |
+| EVALUATION, the arrows on the right | **Stub.** A transparent heuristic over answer length and keyword hits until an evaluator key is set. The pipeline, guard, retries and retention around it are built |
+| Streaming audio | **Not built.** Each answer is one request. Nothing is streamed in either direction |
+| The timings, 3 s, 2 s and 0.5 ms | **Not measured here.** Silence detection is client-reported: the browser decides the turn ended and sends one TURN_END with the silence it measured. The server records what it is told and does not measure silence itself |
+
+In one line: the shape of the drawing exists end to end, six of its parts are built, four are stubs
+until model keys exist, streaming is absent, and the silence boundary belongs to the client.
 
 ## The parts
 
@@ -60,8 +93,10 @@ The whole system on one page: the moving parts, how they talk, and where each be
 ## What this build is not
 
 - Not authenticated. Anonymous identity only, by design for now: [decisions/0010-no-sign-in.md](../decisions/0010-no-sign-in.md).
-- Not storing voice. Audio segments are recorded as timings and byte counts, not bytes.
+- Not storing voice. Audio segments are recorded as timings and byte counts; the bytes are kept only
+  when `RETAIN_AUDIO=true`, which is off.
 - Not the other two pillars. Experiences and Learn are out of scope: [../product/scope.md](../product/scope.md).
-- Not deployed yet. The configuration exists; the accounts do not: [../how-to/deploy.md](../how-to/deploy.md).
+- Not in production. It is deployed as a Vercel branch preview, not promoted, and `main` is untouched:
+  [../how-to/deploy.md](../how-to/deploy.md).
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`, and against the deployed service. Owner: Saadurya._

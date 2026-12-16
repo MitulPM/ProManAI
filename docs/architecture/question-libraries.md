@@ -16,7 +16,7 @@ The sheet has to stay readable by anyone with the link for this to work. It is t
 private, the service keeps working from the repo files and says so on `/api/v1/health`.
 
 Reading it at request time rather than copying it into the repo means there is one place to edit and no
-import step to forget. The cost is one fetch per cold start, about 850 ms and 230 KB, after which the
+import step to forget. The cost is one fetch per cold start, 383 ms to 854 ms and about 230 KB, after which the
 library is held in memory for the life of that instance.
 
 ## What each column becomes
@@ -62,9 +62,10 @@ sheet shows up as a warning instead of silently disappearing.
 | Hard | 239 |
 | Easy | 0 |
 
-There are no easy questions. An APM interview asks for easy by default, finds none, uses medium, and
-records both: `difficulty_requested: "easy"` and `difficulty: "medium"`. That is visible in the session
-and in the report, so nobody has to wonder why an APM interview felt hard.
+There are no easy questions. An APM interview asks for easy by default, finds none, and runs at medium.
+The stored session keeps `difficulty_requested: "easy"`, `difficulty_source: "level_default"` and
+`difficulty: "medium"`; the API returns `difficulty: "medium"` on the session, and the question object
+carries its own `difficulty`. Nobody has to wonder why an APM interview felt hard.
 
 Adding easy questions to the sheet is the fix, and it needs no code change.
 
@@ -90,10 +91,26 @@ from the prototype and the 1 December design. They are served when:
 The fallback is reported, not silent: `/api/v1/health` and `/api/v1/libraries` both carry
 `question_source.kind` (`sheet`, `markdown` or `markdown-fallback`) plus the error that caused it.
 
+## The fallback bank, by focus area
+
+30 questions, written from the prototype and the 1 December design, two at each difficulty per focus
+area:
+
+| Focus area | File | Questions |
+|---|---|---|
+| Behavioral | `behavioral.md` | 6 |
+| Execution | `execution.md` | 6 |
+| Metrics | `metrics.md` | 6 |
+| Product Sense | `product-sense.md` | 6 |
+| Strategy | `strategy.md` | 6 |
+
+Two per difficulty, easy, medium and hard, which is why the fallback can serve an APM interview at easy
+while the sheet cannot.
+
 ## Editing
 
 Questions: edit the sheet. The next cold start picks it up; a running instance keeps what it loaded.
 
 The competency map, the derived limits, the focus areas and their competencies: `backend/questions/_meta.json`.
 
-_Last verified: 2026-12-14 against branch `backend-service`, with the sheet read live on that date._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`, with the sheet read live on that date._

@@ -43,7 +43,8 @@ A report that fails is stored as `failed` and never partially shown.
 ## The rubric, for now
 
 The rubric itself is still an open decision, so this build ships a documented placeholder and says so
-everywhere it appears (`rubric_version: "v0-draft-2026-12"`):
+wherever a version can be read: `rubric_version: "v0-draft-2026-12"` on `/api/v1/health`, on
+`/api/v1/libraries` and on the stored evaluation record.
 
 - The five competencies of the focus area, from `backend/questions/_meta.json`.
 - Each scored 1 to 5 in half steps.
@@ -69,4 +70,4 @@ is deliberate: an evaluator that knows the rubric's scoring mechanics tends to w
 | The model returns a competency twice or omits one | `failed`, `missing_score:<name>` |
 | Five attempts used | `429 too_many_attempts`; the interview keeps its last state |
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

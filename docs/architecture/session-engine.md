@@ -89,9 +89,13 @@ are ever scored.
 The client sends a level (`APM` or `PM`), an industry and a focus area, and may send a difficulty.
 
 The level picks a default difficulty (APM easy, PM medium). If the bank has nothing at that level for
-that focus area, the nearest level is used and recorded: the session carries `difficulty_requested` and
-`difficulty`, so a report never claims a level the interview did not use. Today the bank has no easy
-questions at all, so an APM interview runs at medium and says so.
+that focus area, the nearest level is used.
+
+The stored session keeps three related values: `difficulty_requested` (what the setup asked for),
+`difficulty_source` (`requested` or `level_default`), and `difficulty` (what is actually being asked).
+The public session the API returns carries `difficulty` only, so a client shows the difficulty in use
+rather than the one the candidate picked. Today the bank has no easy questions at all, so an APM
+interview runs at medium, and `difficulty: "medium"` is what the response says.
 
 The industry narrows the questions. Questions from the chosen industry and from `Cross-industry` are
 preferred; if none are left, any industry is used rather than stopping the interview.
@@ -103,4 +107,4 @@ preferred; if none are left, any industry is used rather than stopping the inter
 - Send an answer for a question id that is not open.
 - Reuse a token across people. The token is the identity in this build.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

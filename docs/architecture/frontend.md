@@ -50,4 +50,4 @@ The prototype stays as it is on its branch, with its mock. Nothing in this build
 `server/`. The service imports `server/guard.js` and `server/prompts.js` so the guard rules are shared,
 which is the only coupling between the two.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._
