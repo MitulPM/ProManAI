@@ -34,8 +34,10 @@ every call:
 Authorization: Bearer pm_...
 ```
 
-Base path is `/api/v1` on the same origin. In development, run the backend on 8787, which the Vite proxy
-already sends `/api` to.
+Base path is `/api/v1` on the same origin. In development the Vite proxy sends `/api` to port 8787, so
+run the backend there (`PORT=8787 npm run api:backend`); the backend's own default port is 8788. Against
+the deployed preview, the same origin is
+`https://promanai-prototype-git-features-saaduryas-projects.vercel.app`.
 
 There is no sign-up, no password and no email. Losing the token loses the history, which is the trade the
 team chose for now: [decisions/0010-no-sign-in.md](decisions/0010-no-sign-in.md).
@@ -59,8 +61,7 @@ POST /api/v1/sessions
 {
   "session": { "id": "s-...", "timer_remaining_ms": 1200000, "follow_ups_remaining": 5,
                "skips_remaining": 2, "current_question_id": "PM-0042",
-               "current_turn_id": "t-...", "difficulty": "medium",
-               "difficulty_requested": "medium" },
+               "current_turn_id": "t-...", "difficulty": "medium" },
   "turn":     { "id": "t-...", "turn_no": 1, "role": "interviewer",
                 "question_id": "PM-0042", "text": "..." },
   "question": { "id": "PM-0042", "text": "...", "time_limit_s": 240, "follow_ups_allowed": 2 }
@@ -69,8 +70,9 @@ POST /api/v1/sessions
 
 Two things to respect:
 
-- `difficulty` can differ from `difficulty_requested`. The bank has no easy questions today, so an APM
-  interview runs at medium. Show what the session says, not what the user picked.
+- `difficulty` is what the interview is actually asking, and it can differ from what the user picked.
+  The bank has no easy questions today, so an APM interview runs at medium. Show `session.difficulty`,
+  not the choice on the setup screen.
 - A second start with the same token answers `409 already_running`. Send the user back to the running
   interview, do not create another.
 
@@ -259,4 +261,4 @@ hit:
 - [ ] Nothing in the UI claims a score the report did not return.
 - [ ] Playback appears only where the server says the audio was kept, and nothing else.
 
-_Last verified: 2026-12-15 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

@@ -8,8 +8,16 @@ picks this up next, with no assumption that they have seen the project before.
 A REST service for the Practice pillar of ProManAI: a 20-minute spoken mock interview for PM and APM
 candidates, a scored report afterwards, and a learning plan built from the report.
 
-It is real code, not a sketch. It runs, it has tests, and a front end can complete an interview against
-it today. What it does not have is a deployed URL, because that needs accounts this work did not have.
+It is real code, not a sketch. It runs, it has tests, a front end can complete an interview against it,
+and it is deployed as a Vercel branch preview with its data in Neon Postgres:
+
+```
+https://promanai-prototype-git-features-saaduryas-projects.vercel.app/api/v1
+```
+
+That is a preview of branch `Features` at commit `36d2a2d`, the same code as `backend-service`. Nothing is
+promoted to production and `main` does not carry this work. What the deployment reports, and the
+interview run through it on 2026-12-16, is in [how-to/deploy.md](how-to/deploy.md#the-deployment-that-exists).
 
 Code: `backend/`. One function entry for the host: `api/[...path].js`. API reference:
 [backend-rest.md](backend-rest.md). Technologies and versions: [stack.md](stack.md).
@@ -82,7 +90,7 @@ POST   /api/v1/plans                           the learning plan
 GET    /api/v1/progress                        dashboard
 ```
 
-## 6. How to run it
+## 6. How to run it, and where it runs
 
 ```
 npm install
@@ -94,20 +102,20 @@ It runs with no database and no keys. `GET /api/v1/health` says which store is i
 source is being served, and which of the four model providers are real.
 
 Deployment is one page: [how-to/deploy.md](how-to/deploy.md). Vercel plus Neon, two environment
-variables, one migration.
+variables, one migration. The deployed preview uses the Postgres store and reads the sheet.
 
 ### What is proven, and what is not
 
 | Claim | State |
 |---|---|
-| The engine's rules | Proven: 44 tests, no network, no keys |
-| The question bank from the sheet | Proven live on 2026-12-14: 769 questions, 15 competencies mapped, 854 ms |
-| The REST surface | Proven through the router and through the Vercel function handler, not against a deployed URL |
-| Postgres store | Written and tested against a fake client. Not run against a live Neon database, because there is no project |
-| Object storage on MEGA | Proven live on 2026-12-15: `npm run storage:check` put an object, read it back with a matching SHA-256, listed it and deleted it in the real account |
+| The engine's rules | Proven: 44 tests, no network, no keys (run again 2026-12-16) |
+| The question bank from the sheet | Proven live on 2026-12-16: 769 questions, 5 focus areas, 10 industries, 383 ms, nothing unmapped |
+| The REST surface | Proven against the deployed preview on 2026-12-16, end to end: identity, session, TURN_END, end, evaluation, report, plan, progress, audio, speech |
+| Postgres store | Running against the live Neon database in the preview: `store: postgres`, data survives between invocations |
+| Object storage on MEGA | Proven live on 2026-12-15: `npm run storage:check` put an object, read it back with a matching SHA-256, listed it and deleted it in the real account. Not configured on the deployment, which runs the `memory` driver |
 | S3-compatible storage | Written and tested against a fake bucket. Not run against a live bucket |
 | Model providers | Stubs only. No key has been used |
-| Deployment | Not deployed. Nothing has been promoted |
+| Deployment | Deployed as a branch preview. Not promoted, `main` untouched |
 
 ## 7. What is stubbed, and how to swap it
 
@@ -144,6 +152,7 @@ four that matter most:
 - The Experiences and Learn pillars.
 - Storing candidate audio for real candidates: the storage path exists and is tested, but it is off by
   default until the consent and retention decision lands, and MEGA's developer approval is not yet sent.
+  The deployment has no `MEGA_SESSION`, so its storage driver is `memory`.
 - Terms of Service and a Privacy Policy.
 - A background queue for evaluation. It runs inside the request today, which is why the function needs a
   longer timeout when a real evaluator is in place.
@@ -171,4 +180,4 @@ four that matter most:
 
 Anything that changes behaviour should come with a test in `backend/test/`. The suite is the contract.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

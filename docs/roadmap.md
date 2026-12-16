@@ -14,11 +14,15 @@ What is done, what is next, and what is undecided. For how work moves through th
   scores.
 - **The decisions that make it deployable**: Vercel for hosting, Neon for storage, the sheet as the
   question source, no sign-in for this build.
+- **A deployed service**: a Vercel branch preview of `Features` at commit `36d2a2d`, running the Postgres
+  store against Neon and the question bank against the sheet. One interview was taken end to end through
+  it on 2026-12-16. [how-to/deploy.md](how-to/deploy.md#the-deployment-that-exists)
 
 ## Next
 
-1. **Deploy.** Vercel environment, Neon database, two environment variables, `npm run db:migrate`. Then one
-   real interview end to end against the deployed service. [how-to/deploy.md](how-to/deploy.md)
+1. **Promote the preview, after one interview through the UI.** The deployment exists; what is left is the
+   team running an interview through it, then promoting it to production.
+   [how-to/deploy.md](how-to/deploy.md)
 2. **The UI against the real service.** The voice loop is the new work: voice activity detection,
    TURN_END on the silence threshold, speaking the next question, and a state for each.
    [frontend-guide.md](frontend-guide.md)
@@ -47,4 +51,4 @@ What is done, what is next, and what is undecided. For how work moves through th
 - Terms of Service and a Privacy Policy, before real candidates.
 - A queue for evaluation, if a real model makes the in-request wait too long.
 
-_Last verified: 2026-12-14. Owner: Saadurya._
+_Last verified: 2026-12-16. Owner: Saadurya._

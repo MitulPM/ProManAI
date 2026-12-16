@@ -7,6 +7,11 @@ Code: `backend/`. Run it with `npm run api:backend` (port 8788). Full run and de
 Base path: `/api/v1`. Every response is JSON. Every error is
 `{ "error": { "code", "message", "retryable" } }` with an HTTP status.
 
+A deployed copy runs at
+`https://promanai-prototype-git-features-saaduryas-projects.vercel.app/api/v1` (a Vercel branch preview
+of `Features`, Postgres store, sheet question bank). Everything below was exercised against it on
+2026-12-16: [how-to/deploy.md](how-to/deploy.md#the-deployment-that-exists).
+
 ## Identity
 
 This build has no sign-in (login decision, option 3: public now, accounts later). Identity still
@@ -31,7 +36,8 @@ treated as a guest with somebody else's data: each token only ever sees its own 
 | Method | Path | Returns |
 |---|---|---|
 | GET | `/api/v1` | Service name, version, API path |
-| GET | `/api/v1/health` | `store`, `storage` (which object store driver, and where), the four model providers and whether each is real or a stub, the rules in force, `question_source` (which bank is being served, how many, and why), server time |
+| GET | `/api/v1/health` | `store`, `storage` (which object store driver, and where), the four model providers and whether each is real or a stub, the rules in force, `question_source` (which bank is being served, how many, and why), `rubric_version`, server time |
+| GET | `/api/v1/me` | The caller's `user_id`, `kind` (`anonymous`) and `created_at`. Needs the token |
 
 Read `/health` first when something looks wrong: it says which store and which models are live.
 
@@ -58,8 +64,7 @@ POST /api/v1/sessions
 200 {
   "session": { "id": "s-...", "status": "in_progress", "timer_remaining_ms": 1200000,
                "follow_ups_remaining": 5, "skips_remaining": 2, "current_question_id": "PM-0042",
-               "current_turn_id": "t-...", "difficulty": "medium",
-               "difficulty_requested": "easy", ... },
+               "current_turn_id": "t-...", "difficulty": "medium", ... },
   "turn":     { "id": "t-...", "turn_no": 1, "role": "interviewer", "question_id": "PM-0042",
                 "text": "Revenue fell 8 percent week over week. What do you do first?",
                 "category_label": "Metrics & Success Measurement" },
@@ -72,9 +77,11 @@ POST /api/v1/sessions
 `difficulty` defaults from the level (`APM` easy, `PM` medium) until the team settles that mapping
 (brief 13.5).
 
-`difficulty` can differ from `difficulty_requested`. If the bank has nothing at the requested level for
-that focus area, the nearest level is used and both values are returned. The bank has no easy questions
-today, so an APM interview runs at medium and says so.
+`difficulty` is the difficulty actually being asked, and it can differ from what the setup requested: if
+the bank has nothing at the requested level for that focus area, the nearest level is used. The requested
+value and how it was resolved are kept on the stored session (`difficulty_requested`,
+`difficulty_source`), not in the public response, so show `session.difficulty`. The bank has no easy
+questions today, so an APM interview runs at medium.
 
 One active interview per user. A second start answers `409 already_running`, never a queue.
 
@@ -260,4 +267,4 @@ GET  /progress                     dashboard
 
 A dropped connection: `POST /sessions/:id/resume` with the stored token returns the whole log.
 
-_Last verified: 2026-12-14 against `backend/` on branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against `backend/` at commit 36d2a2d, and against the deployed service. Owner: Saadurya._

@@ -5,14 +5,20 @@ someone who has never seen ProManAI can pick this up without asking anyone.
 
 ## What exists
 
-Two things, kept separate:
+Three things, kept separate:
 
 1. **The concept prototype** - a frontend-only React app with a mock backend, in this repo. It exists
    to review the product idea. Its pages, routes and sample data are described in
    [architecture/frontend.md](architecture/frontend.md).
 2. **The backend service** - a real REST service with sessions, turns, turn detection, evaluation,
-   reports and learning plans, in `backend/`. It runs today with no database and no API keys, and each
+   reports and learning plans, in `backend/`. It runs locally with no database and no API keys, and each
    model swaps to a real provider with one environment variable.
+3. **The deployed service** - the same backend as a Vercel branch preview, with its data in Neon
+   Postgres and its questions from the team's Google Sheet:
+   `https://promanai-prototype-git-features-saaduryas-projects.vercel.app/api/v1`. It is a preview of
+   branch `Features` at commit `36d2a2d`, not production. What it reports about itself, and the
+   interview run through it on 2026-12-16, is in
+   [how-to/deploy.md](how-to/deploy.md#the-deployment-that-exists).
 
 The product is organised around three pillars: Practice (the AI interview), Experiences (real interview
 experiences and peer mocks) and Learn (roadmap, resources, AI tools). This build covers Practice. The
@@ -24,7 +30,8 @@ other two are out of scope for it: [product/scope.md](product/scope.md).
 - [onboarding/start-here.md](onboarding/start-here.md) - what to read first, and the state of the work in one page
 
 **Architecture (explanation)**
-- [architecture/overview.md](architecture/overview.md) - the whole system on one page
+- [architecture/overview.md](architecture/overview.md) - the whole system on one page, with the intended
+  architecture drawn on the 1 December call beside what is built today
 - [architecture/session-engine.md](architecture/session-engine.md) - the clock, question order, quotas, turns, endings
 - [architecture/evaluation-and-guard.md](architecture/evaluation-and-guard.md) - the evaluation pipeline and the guard around it
 - [architecture/question-libraries.md](architecture/question-libraries.md) - the question bank in Google Sheets, and the fallback
@@ -71,8 +78,9 @@ other two are out of scope for it: [product/scope.md](product/scope.md).
 
 - Plain ASCII only (use `-` and `->`, no smart quotes).
 - One topic per page. Link instead of repeating.
-- Every command, route and number about the backend is checked against the code on branch
-  `backend-service`. Anything that could not be checked is marked `(unverified)`.
+- Every command, route and number about the backend is checked against the code at commit `36d2a2d` on
+  branch `Features` (the same code as `backend-service`) and against the deployed preview. Anything that
+  could not be checked is marked `(unverified)`.
 - No user data and no secrets live in the repo. `.env` is ignored; `.env.example` holds names only.
 
-_Last verified: 2026-12-15 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._
