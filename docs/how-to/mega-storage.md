@@ -12,6 +12,7 @@ records (sessions, turns, evaluations, plans) live in Postgres; this page is onl
 | Session string | Generated and held outside the repository, at `~/.promanai/mega-session.json` on the build machine. It is not committed and not in the docs. A deployment needs it as `MEGA_SESSION` |
 | Live check | `npm run storage:check` passed against the real account on 2026-12-15: put, read back with a matching SHA-256, head, list, remove, and confirmed gone |
 | Developer approval | Not sent yet. The request to `api@mega.io` is drafted and waiting on the owner's go-ahead: see [below](#developer-approval) |
+| On the deployment | Not set. The Vercel preview has no `MEGA_SESSION`, so `/api/v1/health` reports `storage.driver: memory`, `durable: false`. Retention is off there too, so nothing is written |
 
 ## How it is wired
 
@@ -92,3 +93,5 @@ approved, this is a prototype using an ordinary account, not a released product.
 | `MEGA_SESSION` on the deployment | Nothing is stored until the deployed service can sign in |
 | A quota check | 20 GB is plenty for a prototype and not a plan. Watch `GET /api/v1/health` and the account's usage |
 | The deletion path run once | `npm run db:purge` removes expired objects before their records. Run it against the live account once to see it work |
+
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`, and against the deployed preview. Owner: Saadurya._

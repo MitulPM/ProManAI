@@ -20,6 +20,10 @@ npm run dev
 The proxy target is in `vite.config.ts` if you would rather point it at another port. For a new client,
 the two things that matter are the base path (`/api/v1`) and the bearer token.
 
+To point a client at the deployed service instead of a local one, use
+`https://promanai-prototype-git-features-saaduryas-projects.vercel.app/api/v1`. It is a branch preview
+with the Postgres store and the sheet, not production: [deploy.md](deploy.md#the-deployment-that-exists).
+
 ## The four calls that make an interview
 
 ```
@@ -43,4 +47,4 @@ Everything else is supporting: heartbeat, draft, skip, resume, report, plan, pro
 
 The error codes were kept deliberately close to the mock's, so most error handling carries over.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

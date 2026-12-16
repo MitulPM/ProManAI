@@ -65,4 +65,4 @@ follow_up: Who are you deliberately not building for?
 A malformed file stops the service at boot and names the file and the question id, rather than serving a
 broken question.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

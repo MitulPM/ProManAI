@@ -11,6 +11,9 @@ npm run test:backend   # 44 tests, no network, no keys
 `npm run api:backend` starts the backend on its own. `npm run dev:backend` starts it next to the Vite dev
 server if you are also working on the UI.
 
+A deployed copy already exists, with Postgres and the sheet: see
+[deploy.md](deploy.md#the-deployment-that-exists). Running locally is for changes, not for a first look.
+
 ## First calls
 
 ```
@@ -62,4 +65,4 @@ The tests always use `markdown`, so a test run never depends on Google being up.
 | `429 rate_limited` | More than 60 session calls in a minute for one token |
 | `npm run db:migrate` says `DATABASE_URL is not set` | Expected: it only runs against a real database |
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

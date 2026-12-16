@@ -3,6 +3,42 @@
 Vercel hosts the site and the backend. Neon holds the data. Two environment variables on the Vercel
 project are the whole configuration.
 
+## The deployment that exists
+
+| | |
+|---|---|
+| URL | `https://promanai-prototype-git-features-saaduryas-projects.vercel.app` |
+| What it is | A Vercel **branch preview** of `Features` at commit `36d2a2d`, which carries the same code as `backend-service`. Not production: nothing has been promoted, and `main` does not have this work |
+| API base | `<that URL>/api/v1` |
+| Store | `postgres`, the Neon database from [decision 0008](../decisions/0008-storage-neon-postgres.md) |
+| Question source | `sheet`: 769 questions, 5 focus areas, 10 industries, fetched in 383 ms |
+| Model providers | all four `stub` |
+| Object storage | `memory`, `durable: false`. `RETAIN_AUDIO` is false, so nothing is written today |
+| Rules in force | the defaults: 20 minutes, 5 follow-ups, 2 skips, a 2-minute drop, 5 evaluation attempts, 30-day retention |
+| Rubric | `v0-draft-2026-12` |
+
+### What was run through it on 2026-12-16
+
+One interview, by hand, against `/api/v1`:
+
+| Step | Result |
+|---|---|
+| `POST /identity` | 201, an anonymous user and a `pm_` token |
+| `GET /libraries` | 2 levels, 3 difficulties, 5 focus areas of 5 competencies each, 10 industries |
+| `POST /sessions` (PM, cross-industry, metrics) | 200, question `PM-0172`, 20 minutes on the clock, `difficulty: medium` |
+| `POST /sessions/:id/turns/end` (TURN_END, transcript, 3 s silence, audio timing) | a follow-up, decided by `rules`; `follow_ups_remaining: 4` |
+| `POST /sessions/:id/end` | `completed`, `end_reason: user_ended` |
+| `POST /sessions/:id/evaluation` | `ready`, `stub-evaluator-1`, overall 2.7, 5 competency scores, `delete_after` 30 days out |
+| `GET /sessions/:id/report` | the report and a 4-turn transcript |
+| `POST /plans` | a 4-item plan, 480 minutes |
+| `GET /progress` | 1 interview taken, 1 scored, per-competency averages, history |
+| `GET /sessions/:id/audio` | `retain_audio: false`, one metadata-only segment, `storage.driver: memory` |
+| `POST /sessions/:id/speech` | `provider: stub`, the text and a duration estimate, no audio |
+| `PATCH /sessions/:id` | 405, as designed |
+
+Two things that deployment does not have yet: a MEGA session for object storage (`MEGA_SESSION`), and any
+real model key. Neither changes the API's shape.
+
 ## 1. Create the database
 
 1. Create a Neon project and a database. The free tier is enough for this.
@@ -22,10 +58,10 @@ touches SQL directly.
 
 ## 2. Connect Vercel
 
-The repository already deploys to Vercel as a static site. The backend is one catch-all function,
-`api/[...path].js`, which hands every `/api/*` call to the same router the tests use. `vercel.json`
-keeps `/api/` out of the single-page-app rewrite and gives the function a 60 second `maxDuration`,
-because an evaluation call waits for the strong model.
+The repository deploys to Vercel as a static site plus one catch-all function, `api/[...path].js`, which
+hands every `/api/*` call to the same router the tests use. `vercel.json` keeps `/api/` out of the
+single-page-app rewrite and gives the function a 60 second `maxDuration`, because an evaluation call
+waits for the strong model.
 
 Set these on the Vercel project, for the branch you want to build:
 
@@ -71,7 +107,11 @@ curl -s -X POST https://<deployment>/api/v1/sessions -H "authorization: Bearer <
 
 ## What is not done yet
 
-Nothing has been deployed. The configuration, the schema and the function are written and tested; the
-Vercel project's environment and the Neon database are the two things left, and both are account actions.
+- **Production.** The preview is not promoted, and `main` does not carry this work. Promotion is a
+  separate step, after the team has run an interview through the preview.
+- **Object storage on the deployment.** `MEGA_SESSION` is not set there, so the driver is `memory`. With
+  `RETAIN_AUDIO=true` and no durable driver, an audio object would be gone with the invocation.
+- **Real models.** No key is set on the deployment; all four slots are stubs.
+- **A second environment.** There is no staging project. The branch preview is the staging story.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`, and against the deployed preview. Owner: Saadurya._
