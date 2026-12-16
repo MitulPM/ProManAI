@@ -20,7 +20,8 @@ The mapping from the sheet's 15 competencies to the five focus areas is data, in
 ## Consequences
 - One place to edit questions, and no import step to forget.
 - The sheet has to stay readable by link. If it is made private, the service falls back and says so.
-- Each cold start fetches about 230 KB, roughly 850 ms, then holds the library in memory.
+- Each cold start fetches about 230 KB, 383 ms to 854 ms, then holds the library in memory. The sheet was
+  read live again on 2026-12-16: 769 questions, 383 ms, no unmapped competency.
 - The bank has no easy questions today, so APM interviews run at medium and record both the requested
   and the used difficulty.
 - A change to the sheet is picked up on the next cold start, not instantly. That is the trade for not

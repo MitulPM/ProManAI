@@ -63,6 +63,8 @@ stored flat inside that folder, one file per segment, named after the object key
   returns it base64 to the authenticated owner. No public link is created, so nothing on MEGA is shared.
 - MEGA is not built to be a backend for a busy application: one session, a flat namespace, and no
   concurrency story. That is acceptable for a prototype and is a reason to move to `s3` before scale.
+- The deployment does not have `MEGA_SESSION` set, so the preview's driver is `memory` (`durable: false`
+  on `/api/v1/health`). `RETAIN_AUDIO` is false there, so no audio object is written at all today.
 - The MEGA driver is tested against a fake client in the test suite, and was then run against the live
   account: `npm run storage:check` writes one small object, reads it back, compares the SHA-256, lists
   it and deletes it. That check passes as of 2026-12-15.

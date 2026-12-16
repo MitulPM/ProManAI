@@ -37,4 +37,4 @@ the decision. Do not build on an assumption where a decision is open.
 | Partial report for an early end or a lost connection | Scored on whatever was submitted; zero answers means no report | `backend/src/evaluation.js` | Team |
 | Setup choices to difficulty | APM easy, PM medium, nearest available if the bank has none | `backend/questions/_meta.json` | Team |
 
-_Last verified: 2026-12-15. Owner: Saadurya._
+_Last verified: 2026-12-16. Owner: Saadurya._

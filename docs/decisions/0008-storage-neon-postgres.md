@@ -18,8 +18,9 @@ No Supabase: no project, no table, no key, nothing to remove later.
 ## Consequences
 - One database to provision, and a connection string is the only configuration.
 - Postgres keeps the queries simple: the engine never has to care which store it is talking to.
-- The Postgres path is written and tested against a fake client, but it has not been run against a live
-  database. The migration is the first thing to run on a real one.
+- The Postgres path is written and tested against a fake client, and since 2026-12-16 it also runs
+  against a live Neon database: the preview deployment reports `store: postgres` and keeps its records
+  between invocations.
 - The in-memory store is single instance only. That is fine locally and wrong on a serverless host,
   which is why the function needs `DATABASE_URL`.
 

@@ -25,6 +25,11 @@ means replacing one module, `backend/src/identity.js`, with a session or JWT che
 - The API is one `Authorization` header away from real accounts, which is the point.
 - Anything that needs two people, like peer mocks, still needs the real decision.
 
+## Update, 2026-12-16
+The deployed preview follows this record. `POST /api/v1/identity` answers 201 with an anonymous user and
+a `pm_` token, the token is the only handle on that candidate's interviews, and `/api/v1/me` returns the
+user id, kind and creation time.
+
 ## Related
 - [../login-decision.md](../login-decision.md)
 - [../backend-rest.md](../backend-rest.md)

@@ -19,14 +19,19 @@ function a 60 second `maxDuration` because an evaluation call waits for the stro
 
 There is no other host for the backend. The Netlify adapter this build briefly carried has been removed.
 
+Update, 2026-12-16: the function is deployed. A Vercel branch preview of `Features` at commit `36d2a2d`
+serves `https://promanai-prototype-git-features-saaduryas-projects.vercel.app/api/v1`, and an interview
+was run through it end to end that day. The bundler question this record left open is answered: the
+catch-all function and the router run on Vercel as built. The preview is not promoted to production.
+
 ## Consequences
 - One host, one set of environment variables, one place to look when a deploy fails.
 - The function needs `DATABASE_URL` and `STORE=postgres`. An in-memory store does not survive between
   invocations.
 - A 60 second function limit is enough for a stubbed or fast evaluator. If a plan caps duration lower,
   run the evaluation on a queue and let the client poll `GET /sessions/:id/evaluation`.
-- The adapter has been exercised against a simulated function event, not against Vercel itself. The first
-  real deploy is the first real test of the bundler.
+- The adapter has been exercised against a simulated function event and then against Vercel itself, in
+  the preview deployment of 2026-12-16.
 
 ## Related
 - [../how-to/deploy.md](../how-to/deploy.md)
