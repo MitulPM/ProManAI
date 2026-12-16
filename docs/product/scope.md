@@ -28,4 +28,7 @@ A front end can complete a real interview against the service, get a report, get
 later with the same token to see both. Every rule in the brief that the engine owns is enforced and
 tested. Every model slot runs on a stub, and each swaps to a real provider without a code change.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+That is now true of the deployed preview as well as of a local run: one interview was taken end to end
+against `https://promanai-prototype-git-features-saaduryas-projects.vercel.app/api/v1` on 2026-12-16.
+
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._
