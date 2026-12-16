@@ -80,4 +80,17 @@ set, and a stub needs no key.
 
 `.env.example` in `backend/` lists all of them with the values that work today.
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+## What the deployed preview sets
+
+Only two, everything else left at its default:
+
+| Variable | On the preview |
+|---|---|
+| `STORE` | `postgres` |
+| `DATABASE_URL` | the Neon connection string |
+
+So on the preview: the Postgres store, the sheet as the question source, all four model providers on
+stubs, `RETAIN_AUDIO` false, `STORAGE_DRIVER` at its `memory` default (no `MEGA_SESSION` is set), the
+default rules and the default rate limits. `/api/v1/health` is the record of this, read on 2026-12-16.
+
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._

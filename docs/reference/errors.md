@@ -58,4 +58,4 @@ about the next one.
 | `evaluation` failed but retryable | "The report is taking longer than usual" plus a retry button |
 | `too_many_attempts` or `no_answers` | A plain statement, and the transcript, with no retry button |
 
-_Last verified: 2026-12-14 against branch `backend-service`. Owner: Saadurya._
+_Last verified: 2026-12-16 against commit 36d2a2d on branch `Features`. Owner: Saadurya._
